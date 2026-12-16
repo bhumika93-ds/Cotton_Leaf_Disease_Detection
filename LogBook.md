@@ -1,5 +1,8 @@
 # Cotton Leaf Disease Detection System
 
+<img width="1221" height="1280" alt="WhatsApp Image 2026-12-16 at 11 00 51 PM" src="https://github.com/user-attachments/assets/42a8bb87-bb34-40a1-8be5-f124e82879ac" />
+
+
 A complete AI-powered Deep Learning Cotton Leaf Disease Detection web application with a Convolutional Neural Network (CNN) backend built with TensorFlow/Keras, Flask REST API, SQLite database, and an interactive agricultural diagnostic frontend.
 
 ---
