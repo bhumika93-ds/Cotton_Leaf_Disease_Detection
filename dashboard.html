@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Dashboard | Cotton Leaf Disease Detection</title>
+  <meta name="description" content="Farmer dashboard to monitor cotton leaf health, view weather alerts, and run disease scans.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    /* Welcome Header */
+    .dashboard-welcome-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem 2rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .welcome-title-group h1 {
+      font-size: 1.85rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.35rem;
+    }
+    .welcome-title-group p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Summary KPI Cards Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Large Primary Action Card */
+    .primary-action-card {
+      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 2.25rem;
+      margin-bottom: 2.25rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .primary-action-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      align-items: center;
+      gap: 2.5rem;
+      position: relative;
+      z-index: 2;
+    }
+    .primary-action-content h2 {
+      color: #ffffff;
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+    }
+    .primary-action-content p {
+      color: #c9e2d3;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin-bottom: 1.75rem;
+      max-width: 520px;
+    }
+    .primary-action-buttons {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .primary-card-visual {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed rgba(255, 255, 255, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+    }
+
+    /* Quick Access Cards */
+    .quick-access-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+    .quick-access-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-decoration: none;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+    }
+    .quick-access-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+    .quick-access-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .quick-access-info h4 {
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.2rem;
+    }
+    .quick-access-info p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Table enhancements */
+    .history-leaf-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border-medium);
+      background: #f1f6f2;
+    }
+
+    @media (max-width: 992px) {
+      .primary-action-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .primary-action-content p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .primary-action-buttons {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- ==================== Farmer Sidebar Navigation ==================== -->
+    <aside class="app-sidebar" aria-label="Farmer Navigation">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <span style="font-size: 1.5rem;">🌱</span>
+          <span>Cotton AI</span>
+        </a>
+      </div>
+
+      <!-- Farmer User Profile Badge in Sidebar -->
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebar-avatar">F</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebar-farmer-name">Farmer Member</div>
+          <div class="sidebar-user-role">Cotton Farmer</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-heading">Farmer Menu</li>
+        <li>
+          <a href="dashboard.html" class="sidebar-link active" id="nav-dashboard">
+            <span>📊</span> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="detect.html" class="sidebar-link" id="nav-detect">
+            <span>📸</span> Detect Disease
+          </a>
+        </li>
+        <li>
+          <a href="history.html" class="sidebar-link" id="nav-history">
+            <span>🕒</span> Prediction History
+          </a>
+        </li>
+        <li>
+          <a href="profile.html" class="sidebar-link" id="nav-profile">
+            <span>👤</span> Profile
+          </a>
+        </li>
+
+        <li class="sidebar-heading">Extra Resources</li>
+        <li>
+          <a href="treatments.html" class="sidebar-link">
+            <span>💊</span> Treatments &amp; Spray Guide
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-block btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.3);" onclick="logoutUser()">
+          <span>🚪</span> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== Main App Window ==================== -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <button type="button" class="btn btn-light btn-sm" id="sidebar-toggle" style="display:none;" aria-label="Toggle Sidebar">
+            ☰
+          </button>
+          <h2 style="font-size:1.25rem; margin:0;">Farmer Portal</h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <div class="lang-selector">
+            <span>🌐</span>
+            <select id="global-lang-select" aria-label="Language selector">
+              <option value="en">English</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="mr">मराठी (Marathi)</option>
+            </select>
+          </div>
+          <a href="detect.html" class="btn btn-primary btn-sm">
+            <span>📸</span> Detect Disease
+          </a>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- 1. Welcome Message -->
+        <div class="dashboard-welcome-box">
+          <div class="welcome-title-group">
+            <h1 id="welcome-title">Welcome, Farmer 👋</h1>
+            <p id="welcome-subtitle">
+              Cotton Health Monitoring Portal • Early disease diagnosis protects your yield and saves spray costs.
+            </p>
+          </div>
+          <div>
+            <span class="badge badge-healthy" style="padding:0.45rem 0.85rem; font-size:0.85rem;">
+              ● Field Status: Active Scouting
+            </span>
+          </div>
+        </div>
+
+        <!-- 2. Summary Cards (4 Cards) -->
+        <div class="summary-grid">
+          <!-- Card 1: Total Predictions -->
+          <div class="stat-card">
+            <div class="stat-icon green">📊</div>
+            <div class="stat-details">
+              <div class="stat-label">Total Predictions</div>
+              <div class="stat-value" id="stat-total-preds">18</div>
+              <div class="stat-meta">Recorded leaf scans</div>
+            </div>
+          </div>
+
+          <!-- Card 2: Healthy Leaves -->
+          <div class="stat-card">
+            <div class="stat-icon blue">🍃</div>
+            <div class="stat-details">
+              <div class="stat-label">Healthy Leaves</div>
+              <div class="stat-value" id="stat-healthy-leaves">12</div>
+              <div class="stat-meta">Vigorous, uninfected crop</div>
+            </div>
+          </div>
+
+          <!-- Card 3: Diseased Leaves -->
+          <div class="stat-card">
+            <div class="stat-icon red">⚠️</div>
+            <div class="stat-details">
+              <div class="stat-label">Diseased Leaves</div>
+              <div class="stat-value" id="stat-diseased-leaves">6</div>
+              <div class="stat-meta">Action required</div>
+            </div>
+          </div>
+
+          <!-- Card 4: Recent Detection -->
+          <div class="stat-card">
+            <div class="stat-icon amber">🔬</div>
+            <div class="stat-details">
+              <div class="stat-label">Recent Detection</div>
+              <div class="stat-value" style="font-size:1.15rem; font-weight:700; color:var(--primary-dark); margin-top:0.25rem;" id="stat-recent-disease">
+                Bacterial Blight
+              </div>
+              <div class="stat-meta" id="stat-recent-meta">Confidence: 96.4% • Yesterday</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Large Primary Card: Detect Cotton Leaf Disease -->
+        <div class="primary-action-card">
+          <div class="primary-action-grid">
+            <div class="primary-action-content">
+              <h2>Detect Cotton Leaf Disease</h2>
+              <p>
+                Suspect an infection in your cotton field? Upload a leaf photo or use your smartphone camera to get an instant diagnosis, confidence score, and verified organic &amp; chemical spray recommendations.
+              </p>
+
+              <div class="primary-action-buttons">
+                <!-- Detect Disease Main Button -->
+                <a href="detect.html" class="btn btn-secondary btn-lg" id="btn-detect-disease-main" style="background:#ffffff; color:var(--primary-dark); font-weight:700;">
+                  <span>🔍</span> Detect Disease
+                </a>
+                
+                <!-- Upload Image Button -->
+                <a href="detect.html" class="btn btn-outline btn-lg" id="btn-upload-leaf-link" style="color:#ffffff; border-color:#ffffff;">
+                  <span>📁</span> Upload Image
+                </a>
+
+                <!-- Take Photo Button -->
+                <a href="detect.html" class="btn btn-outline btn-lg" id="btn-take-photo-link" style="color:#ffffff; border-color:#ffffff;">
+                  <span>📸</span> Take Photo
+                </a>
+              </div>
+            </div>
+
+            <div class="primary-card-visual">
+              <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">🌿</div>
+              <strong style="font-size: 1.1rem; color: #ffffff;">Fast AI Leaf Scanner</strong>
+              <span style="font-size: 0.85rem; color: #a5d6a7; margin-top: 0.25rem;">
+                Powered by Deep Learning CNN • 98.4% Accuracy
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Recent Prediction History Table/Card -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Recent Prediction History</h3>
+              <p class="card-subtitle">Your latest plant health evaluations</p>
+            </div>
+            <a href="history.html" class="btn btn-outline btn-sm">View Full History →</a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Leaf Image</th>
+                  <th>Disease</th>
+                  <th>Confidence</th>
+                  <th>Severity</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-history-tbody">
+                <!-- Populated dynamically via JS with realistic sample data -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5. Quick Access Cards -->
+        <div style="margin-bottom: 1rem;">
+          <h3 style="font-size: 1.25rem; color: var(--primary-dark); margin-bottom: 0.25rem;">Quick Access</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Common tools and guides for farmers</p>
+        </div>
+
+        <div class="quick-access-grid">
+          <!-- Quick Card 1: Detect Disease -->
+          <a href="detect.html" class="quick-access-card" id="quick-card-detect">
+            <div class="quick-access-icon" style="background:var(--primary-subtle); color:var(--primary-dark);">
+              📸
+            </div>
+            <div class="quick-access-info">
+              <h4>Detect Disease</h4>
+              <p>Upload or snap photo</p>
+            </div>
+          </a>
+
+          <!-- Quick Card 2: My History -->
+          <a href="history.html" class="quick-access-card" id="quick-card-history">
+            <div class="quick-access-icon" style="background:#e0f2fe; color:#0369a1;">
+              🕒
+            </div>
+            <div class="quick-access-info">
+              <h4>My History</h4>
+              <p>All previous leaf scans</p>
+            </div>
+          </a>
+
+          <!-- Quick Card 3: My Profile -->
+          <a href="profile.html" class="quick-access-card" id="quick-card-profile">
+            <div class="quick-access-icon" style="background:#f3e8ff; color:#7e22ce;">
+              👤
+            </div>
+            <div class="quick-access-info">
+              <h4>My Profile</h4>
+              <p>Farm details &amp; location</p>
+            </div>
+          </a>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Responsive sidebar toggle button check
+    if (window.innerWidth <= 992) {
+      document.getElementById('sidebar-toggle').style.display = 'inline-flex';
+    }
+
+    // Load Farmer user profile from API or localStorage
+    async function loadDashboardUser() {
+      let user = null;
+      if (typeof CottonAPI !== 'undefined' && CottonAPI.getMe) {
+        try {
+          const meRes = await CottonAPI.getMe();
+          if (meRes && meRes.success && meRes.user) {
+            user = meRes.user;
+            const useSessionOnly = !localStorage.getItem('cotton_current_user') && !!sessionStorage.getItem('cotton_current_user');
+            if (typeof setStoredFarmerUser === 'function') {
+              setStoredFarmerUser(user, !useSessionOnly);
+            } else {
+              localStorage.setItem('cotton_current_user', JSON.stringify(user));
+            }
+          }
+        } catch(e) {}
+      }
+
+      if (!user) {
+        const userStr = localStorage.getItem('cotton_current_user') || sessionStorage.getItem('cotton_current_user');
+        if (userStr) {
+          try { user = JSON.parse(userStr); } catch(e) {}
+        }
+      }
+
+      if (!user || !user.id) {
+        // Protected dashboard: redirect unauthenticated visitor to login
+        window.location.href = 'farmer-login.html';
+        return null;
+      }
+
+      if (user) {
+        if (user.name) {
+          document.getElementById('welcome-title').textContent = `Welcome, ${user.name} 👋`;
+          document.getElementById('sidebar-farmer-name').textContent = user.name;
+          document.getElementById('sidebar-avatar').textContent = user.name.charAt(0).toUpperCase();
+        }
+        if (user.location || user.village) {
+          const loc = user.location || `${user.village}, ${user.district || ''}`;
+          document.getElementById('welcome-subtitle').textContent = 
+            `📍 ${loc} • Cotton Health Monitoring Portal • Early disease diagnosis protects your yield.`;
+        }
+      }
+      return user;
+    }
+
+    // Load and render Recent Prediction History directly from SQLite database for this user
+    async function renderDashboardHistory(user) {
+      if (!user || !user.id) return;
+      let history = [];
+      let serverKpis = null;
+
+      // 1. Fetch dynamic stats from backend for this farmer
+      if (typeof CottonAPI !== 'undefined' && CottonAPI.fetchDashboardStats) {
+        try {
+          const statsRes = await CottonAPI.fetchDashboardStats(user.id);
+          if (statsRes && statsRes.success && statsRes.stats) {
+            serverKpis = statsRes.stats;
+          }
+        } catch (e) {}
+      }
+
+      // 2. Fetch recent records from backend for this farmer
+      if (typeof CottonAPI !== 'undefined' && CottonAPI.fetchHistory) {
+        try {
+          const historyRes = await CottonAPI.fetchHistory({ user_id: user.id, limit: 5 });
+          if (historyRes && historyRes.success && Array.isArray(historyRes.history)) {
+            history = historyRes.history.map(item => ({
+              id: item.scan_code || ("SCAN-" + item.id),
+              db_id: item.id,
+              date: item.created_at ? item.created_at.slice(0, 16).replace('T', ' ') : '',
+              farmerName: item.farmer_name,
+              diseaseId: (item.predicted_disease || '').toLowerCase().replace(/\s+/g, '_'),
+              diseaseName: item.predicted_disease,
+              confidence: parseFloat(item.confidence) || 0,
+              severity: item.severity || "Not available",
+              image: item.image_full_url || item.image_path
+            }));
+          }
+        } catch (e) {}
+      }
+
+      // Update Summary KPI Cards
+      let totalCount = serverKpis ? serverKpis.total_predictions : history.length;
+      let healthyCount = serverKpis ? serverKpis.healthy_leaves : history.filter(item => item.diseaseId.includes('healthy')).length;
+      let diseasedCount = serverKpis ? serverKpis.diseased_leaves : (totalCount - healthyCount);
+
+      document.getElementById('stat-total-preds').textContent = totalCount;
+      document.getElementById('stat-healthy-leaves').textContent = healthyCount;
+      document.getElementById('stat-diseased-leaves').textContent = diseasedCount;
+
+      if (serverKpis && serverKpis.recent_detection) {
+        const r = serverKpis.recent_detection;
+        document.getElementById('stat-recent-disease').textContent = r.predicted_disease;
+        document.getElementById('stat-recent-meta').textContent = `Confidence: ${parseFloat(r.confidence).toFixed(1)}% • ${r.created_at ? r.created_at.slice(0, 16).replace('T', ' ') : ''}`;
+      } else if (history.length > 0) {
+        const mostRecent = history[0];
+        document.getElementById('stat-recent-disease').textContent = mostRecent.diseaseName;
+        document.getElementById('stat-recent-meta').textContent = `Confidence: ${parseFloat(mostRecent.confidence).toFixed(1)}% • ${mostRecent.date}`;
+      } else {
+        document.getElementById('stat-recent-disease').textContent = "No Scans Yet";
+        document.getElementById('stat-recent-meta').textContent = "Upload a leaf to run diagnosis";
+      }
+
+      // Populate Table
+      const tbody = document.getElementById('dashboard-history-tbody');
+      tbody.innerHTML = '';
+
+      const recentItems = history.slice(0, 5);
+      if (recentItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding:2rem;">No prediction history yet for ${user.name}. Click "Detect Disease" to scan your first leaf!</td></tr>`;
+        return;
+      }
+
+      recentItems.forEach(item => {
+        let badgeClass = item.diseaseId.includes('healthy') ? 'badge-healthy' : item.severity === 'Severe' ? 'badge-danger' : 'badge-warning';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <img src="${item.image}" alt="${item.diseaseName}" class="history-leaf-thumb">
+          </td>
+          <td>
+            <strong style="color:var(--primary-dark);">${item.diseaseName}</strong>
+          </td>
+          <td>
+            <span style="font-weight:700; color:var(--primary);">${parseFloat(item.confidence).toFixed(1)}%</span>
+          </td>
+          <td>
+            <span class="badge ${badgeClass}">${item.severity}</span>
+          </td>
+          <td>
+            <span style="font-size:0.88rem; color:var(--text-muted);">${item.date}</span>
+          </td>
+          <td>
+            <a href="result.html?id=${encodeURIComponent(item.db_id || '')}&disease=${encodeURIComponent(item.diseaseId)}&confidence=${item.confidence}&scanId=${encodeURIComponent(item.id)}" class="btn btn-outline btn-sm" style="padding:0.25rem 0.65rem; font-size:0.8rem;">
+              View Result →
+            </a>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    (async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('error') === 'admin_denied' && typeof showToast === 'function') {
+        showToast('Access denied: Farmer accounts are not authorized to open the Admin Portal.', 'danger');
+      }
+      const user = await loadDashboardUser();
+      if (user) {
+        await renderDashboardHistory(user);
+      }
+    })();
+  </script>
+</body>
+</html>

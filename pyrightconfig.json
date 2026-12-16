@@ -1,0 +1,13 @@
+{
+  "include": [
+    "app.py",
+    "backend",
+    "scratch"
+  ],
+  "extraPaths": [
+    "backend"
+  ],
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.11"
+}

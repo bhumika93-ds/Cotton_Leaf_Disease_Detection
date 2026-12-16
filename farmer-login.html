@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Login | Cotton Leaf Disease Detection</title>
+  <meta name="description" content="Sign in to your farmer portal to scan cotton leaves, view disease diagnosis, and access your prediction history.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .auth-page-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #f0f7f2 0%, #e6efe8 100%);
+    }
+    .auth-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.25rem;
+    }
+    .auth-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .auth-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #ffffff;
+      padding: 2.25rem 2rem 2rem;
+      text-align: center;
+      position: relative;
+    }
+    .auth-header .avatar-circle {
+      width: 68px;
+      height: 68px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid var(--primary-accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.25rem;
+      margin: 0 auto 0.75rem;
+    }
+    .auth-header h1 {
+      color: #ffffff;
+      font-size: 1.65rem;
+      margin-bottom: 0.25rem;
+    }
+    .auth-header p {
+      color: #b7d5c3;
+      font-size: 0.92rem;
+      margin: 0;
+    }
+    .auth-body {
+      padding: 2.25rem 2rem;
+    }
+
+    /* Password Input with Show/Hide Toggle */
+    .password-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-input-wrap .form-control {
+      padding-right: 3rem;
+    }
+    .btn-toggle-pwd {
+      position: absolute;
+      right: 0.75rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.15rem;
+      padding: 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition-fast);
+    }
+    .btn-toggle-pwd:hover {
+      color: var(--primary-dark);
+    }
+
+    /* Validation Error Messages */
+    .input-error-msg {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--color-danger);
+      margin-top: 0.35rem;
+      font-weight: 500;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .has-error .form-control {
+      border-color: var(--color-danger);
+      background-color: #fef2f2;
+    }
+    .has-error .input-error-msg {
+      display: flex;
+    }
+    .auth-status-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: var(--radius-md);
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body class="auth-page-wrapper">
+
+  <!-- Header / Navigation Bar -->
+  <header style="padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between;">
+    <a href="index.html" class="brand-logo">
+      <div class="brand-icon">🌱</div>
+      <span>Cotton Leaf Disease Detection</span>
+    </a>
+    <a href="index.html" class="btn btn-light btn-sm">← Back to Home</a>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="avatar-circle">👨‍🌾</div>
+        <h1>Farmer Login</h1>
+        <p>Sign in to scan cotton leaves and view treatments</p>
+      </div>
+
+      <div class="auth-body">
+        <div id="farmer-backend-banner" class="auth-status-banner" role="alert"></div>
+
+        <form id="farmer-login-form" novalidate>
+          <!-- Field: Mobile Number or Email -->
+          <div class="form-group" id="group-identifier">
+            <label for="farmer-identifier" class="form-label">Mobile Number or Email</label>
+            <input 
+              type="text" 
+              id="farmer-identifier" 
+              class="form-control" 
+              placeholder="Enter registered mobile number or email"
+              autocomplete="username"
+            >
+            <div class="input-error-msg" id="error-identifier">
+              <span>⚠️</span> Please enter a valid 10-digit mobile number or email address.
+            </div>
+          </div>
+
+          <!-- Field: Password -->
+          <div class="form-group" id="group-password">
+            <div class="flex-between mb-1">
+              <label for="farmer-password" class="form-label" style="margin-bottom:0;">Password</label>
+              <button type="button" id="btn-open-forgot-pwd" style="background:none; border:none; padding:0; font-size:0.82rem; color:var(--primary); cursor:pointer; font-weight:500;">
+                Forgot Password?
+              </button>
+            </div>
+            <div class="password-input-wrap">
+              <input 
+                type="password" 
+                id="farmer-password" 
+                class="form-control" 
+                placeholder="Enter your password"
+                autocomplete="current-password"
+              >
+              <button type="button" class="btn-toggle-pwd" id="btn-toggle-password" title="Show or hide password" aria-label="Toggle password visibility">
+                👁️
+              </button>
+            </div>
+            <div class="input-error-msg" id="error-password">
+              <span>⚠️</span> Password must be at least 6 characters.
+            </div>
+          </div>
+
+          <!-- Remember me checkbox -->
+          <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+            <input type="checkbox" id="remember-me" checked style="accent-color: var(--primary); cursor: pointer;">
+            <label for="remember-me" style="font-size: 0.88rem; color: var(--text-muted); cursor: pointer;">
+              Remember my login on this device
+            </label>
+          </div>
+
+          <!-- Primary Button: Login -->
+          <button type="submit" class="btn btn-primary btn-block btn-lg mt-3" id="btn-login-submit">
+            Login to Dashboard →
+          </button>
+
+          <!-- Secondary Button: Create New Account -->
+          <a href="farmer-register.html" class="btn btn-outline btn-block mt-2" id="btn-create-account-nav">
+            Create New Account
+          </a>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light);">
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+            Faculty / Project Admin? <a href="admin-login.html" style="color: var(--primary); font-weight: 600;">Admin Portal Login</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Farmer Forgot Password Modal -->
+  <div class="modal-overlay" id="farmer-forgot-modal">
+    <div class="modal-content" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Reset Farmer Password</h3>
+        <button type="button" class="modal-close" id="btn-close-forgot-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem;">
+          Verify both your registered email address and 10-digit mobile number to set a new password.
+        </p>
+        <form id="farmer-forgot-form" novalidate>
+          <div class="form-group">
+            <label for="forgot-email" class="form-label">Registered Email</label>
+            <input type="email" id="forgot-email" class="form-control" placeholder="Enter your registered email" required>
+          </div>
+          <div class="form-group">
+            <label for="forgot-phone" class="form-label">Registered Mobile Number</label>
+            <input type="tel" id="forgot-phone" class="form-control" placeholder="10-digit mobile number" maxlength="10" required>
+          </div>
+          <div class="form-group">
+            <label for="forgot-new-pwd" class="form-label">New Password</label>
+            <input type="password" id="forgot-new-pwd" class="form-control" placeholder="Minimum 6 characters" required>
+          </div>
+          <div class="form-group">
+            <label for="forgot-confirm-pwd" class="form-label">Confirm New Password</label>
+            <input type="password" id="forgot-confirm-pwd" class="form-control" placeholder="Re-enter new password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-forgot-submit">
+            Reset Password
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const backendBanner = document.getElementById('farmer-backend-banner');
+
+    function setBackendBanner(msg) {
+      if (!backendBanner) return;
+      if (msg) {
+        backendBanner.textContent = msg;
+        backendBanner.style.display = 'block';
+      } else {
+        backendBanner.style.display = 'none';
+      }
+    }
+
+    // Show / Hide Password toggle
+    const togglePwdBtn = document.getElementById('btn-toggle-password');
+    const pwdInput = document.getElementById('farmer-password');
+
+    togglePwdBtn.addEventListener('click', () => {
+      const isPassword = pwdInput.type === 'password';
+      pwdInput.type = isPassword ? 'text' : 'password';
+      togglePwdBtn.textContent = isPassword ? '🔒' : '👁️';
+      togglePwdBtn.title = isPassword ? 'Hide password' : 'Show password';
+    });
+
+    // Check backend health on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+      const health = await CottonAPI.checkHealth();
+      if (!health || health.isNetworkError || health.status === undefined) {
+        setBackendBanner((health && health.error) || `Unable to connect to Flask backend server at ${CottonAPI.SERVER_URL}. Please start the backend using: python app.py`);
+      } else {
+        setBackendBanner('');
+      }
+    });
+
+    // Check if redirected from registration
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('registered') === 'true') {
+      showToast('Account created successfully! Please sign in with your credentials.', 'success');
+      const regEmail = urlParams.get('email');
+      const regPhone = urlParams.get('phone');
+      if (regEmail) {
+        document.getElementById('farmer-identifier').value = regEmail;
+      } else if (regPhone) {
+        document.getElementById('farmer-identifier').value = regPhone;
+      }
+    }
+
+    // Forgot Password Modal controls
+    const forgotModal = document.getElementById('farmer-forgot-modal');
+    document.getElementById('btn-open-forgot-pwd').addEventListener('click', () => {
+      forgotModal.classList.add('active');
+    });
+    document.getElementById('btn-close-forgot-modal').addEventListener('click', () => {
+      forgotModal.classList.remove('active');
+    });
+
+    document.getElementById('farmer-forgot-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim();
+      const phone = document.getElementById('forgot-phone').value.trim();
+      const newPassword = document.getElementById('forgot-new-pwd').value;
+      const confirmPassword = document.getElementById('forgot-confirm-pwd').value;
+      const btn = document.getElementById('btn-forgot-submit');
+      const orig = btn.innerHTML;
+
+      if (!email || !phone || !newPassword || !confirmPassword) {
+        showToast('Please fill in all password reset fields.', 'danger');
+        return;
+      }
+      if (newPassword.length < 6) {
+        showToast('New password must be at least 6 characters long.', 'danger');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast('New password and confirm password do not match.', 'danger');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = 'Resetting password...';
+
+      const health = await CottonAPI.checkHealth();
+      if (!health || health.isNetworkError || health.status === undefined) {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        showToast((health && health.error) || `Unable to connect to Flask backend server at ${CottonAPI.SERVER_URL}.`, 'danger');
+        return;
+      }
+
+      const res = await CottonAPI.forgotPassword({
+        email,
+        phone,
+        new_password: newPassword,
+        confirm_password: confirmPassword
+      });
+      btn.disabled = false;
+      btn.innerHTML = orig;
+
+      if (res && res.success) {
+        forgotModal.classList.remove('active');
+        document.getElementById('farmer-forgot-form').reset();
+        showToast(res.message || 'Password updated successfully!', 'success');
+      } else {
+        showToast((res && res.error) || 'Failed to reset password.', 'danger');
+      }
+    });
+
+    // Real Authentication Submission
+    document.getElementById('farmer-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const identifierInput = document.getElementById('farmer-identifier');
+      const passwordInput = document.getElementById('farmer-password');
+      const groupIdentifier = document.getElementById('group-identifier');
+      const groupPassword = document.getElementById('group-password');
+      const rememberMe = document.getElementById('remember-me').checked;
+
+      const identifier = identifierInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      let isValid = true;
+
+      // Validate Mobile or Email
+      const cleanPhone = identifier.replace(/[\s\+\-]/g, '').slice(-10);
+      const isPhone = /^[6-9]\d{9}$/.test(cleanPhone);
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+
+      if (!identifier || (!isPhone && !isEmail && identifier.length < 3)) {
+        groupIdentifier.classList.add('has-error');
+        isValid = false;
+      } else {
+        groupIdentifier.classList.remove('has-error');
+      }
+
+      // Validate Password
+      if (!password || password.length < 5) {
+        groupPassword.classList.add('has-error');
+        isValid = false;
+      } else {
+        groupPassword.classList.remove('has-error');
+      }
+
+      if (!isValid) {
+        showToast('Please correct the highlighted fields.', 'danger');
+        return;
+      }
+
+      // Button loading state ONLY while request is running
+      const submitBtn = document.getElementById('btn-login-submit');
+      const originalBtnText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Signing in...';
+
+      // Verify backend health before authentication request
+      const health = await CottonAPI.checkHealth();
+      if (!health || health.isNetworkError || health.status === undefined) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnText;
+        const connMsg = (health && health.error) || `Unable to connect to Flask backend server at ${CottonAPI.SERVER_URL}. Please start the backend using: python app.py`;
+        setBackendBanner('');
+        showToast(connMsg, 'danger');
+        return;
+      }
+      setBackendBanner('');
+
+      const res = await CottonAPI.login(identifier, password);
+      if (res && res.success && res.user) {
+        if (typeof setStoredFarmerUser === 'function') {
+          setStoredFarmerUser(res.user, rememberMe);
+        } else if (rememberMe) {
+          localStorage.setItem('cotton_current_user', JSON.stringify(res.user));
+          sessionStorage.removeItem('cotton_current_user');
+        } else {
+          sessionStorage.setItem('cotton_current_user', JSON.stringify(res.user));
+          localStorage.removeItem('cotton_current_user');
+        }
+        showToast(`Welcome back, ${res.user.name}!`, 'success');
+        const targetUrl = urlParams.get('redirect') || 'dashboard.html';
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 400);
+        return;
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalBtnText;
+      showToast((res && res.error) || 'Invalid credentials. Please check your mobile/email and password.', 'danger');
+    });
+
+    // Clear validation error on typing
+    document.getElementById('farmer-identifier').addEventListener('input', () => {
+      document.getElementById('group-identifier').classList.remove('has-error');
+    });
+    document.getElementById('farmer-password').addEventListener('input', () => {
+      document.getElementById('group-password').classList.remove('has-error');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotton Leaf Disease Detection Using Deep Learning | AI for Farmers</title>
+  <meta name="description" content="AI-powered cotton leaf disease detection website designed for farmers. Upload cotton leaf images, get instant diagnosis, confidence score, and recommended organic and chemical treatments.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+  <!-- ==================== Professional Public Navbar ==================== -->
+  <header class="public-header">
+    <div class="container">
+      <nav class="public-navbar" aria-label="Main Navigation">
+        <a href="index.html" class="brand-logo" id="nav-brand">
+          <div class="brand-icon" aria-hidden="true">🌱</div>
+          <span>Cotton Leaf Disease Detection</span>
+        </a>
+
+        <ul class="nav-links" id="desktop-nav">
+          <li><a href="index.html" class="nav-link active">Home</a></li>
+          <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="diseases.html" class="nav-link">Diseases Library</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="farmer-login.html" class="btn btn-outline btn-sm" id="btn-nav-login">Farmer Login</a>
+          <a href="detect.html" class="btn btn-primary btn-sm" id="btn-nav-scan">Start Scan</a>
+          <a href="admin-login.html" class="btn btn-light btn-sm" title="Admin Portal" id="btn-nav-admin" style="font-size:0.8rem; padding:0.4rem 0.65rem;">Admin</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== Hero Section ==================== -->
+  <section class="hero-section" id="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <h1 class="hero-title">
+            Protect Your Cotton Crop with <span class="accent">Instant AI Disease</span> Detection
+          </h1>
+
+          <p class="hero-desc">
+            A simple, farmer-friendly tool designed to detect cotton leaf diseases early. Simply take a photo of your cotton leaf to receive immediate disease diagnosis, severity assessment, and practical treatment advice.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="detect.html" class="btn btn-primary btn-lg" id="hero-btn-start">
+              <span>🌿</span> Start Disease Detection
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary btn-lg" id="hero-btn-learn">
+              <span>📖</span> Learn More
+            </a>
+          </div>
+
+          <div class="hero-trust-metrics">
+            <div class="trust-item">
+              <span class="trust-val">98.4%</span>
+              <span class="trust-label">Model Accuracy</span>
+            </div>
+            <div class="trust-item">
+              <span class="trust-val">&lt; 2 Sec</span>
+              <span class="trust-label">Fast Diagnosis</span>
+            </div>
+            <div class="trust-item">
+              <span class="trust-val">4 Major</span>
+              <span class="trust-label">Diseases Covered</span>
+            </div>
+            <div class="trust-item">
+              <span class="trust-val">100% Free</span>
+              <span class="trust-label">For All Farmers</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual / Leaf Graphic -->
+        <div class="hero-visual">
+          <div class="hero-image-wrapper">
+            <img src="assets/images/hero-illustration.svg" alt="Cotton Leaf Disease AI Scanner Demonstration" width="600" height="450" id="hero-main-img">
+            
+            <!-- Floating Live Status Cards -->
+            <div class="hero-floating-card floating-card-1">
+              <div class="floating-icon" style="background:#e8f5e9; color:#2e7d32;">✓</div>
+              <div>
+                <strong style="display:block; font-size:0.9rem; color:#1b4332;">Healthy Leaves Checked</strong>
+                <small style="color:#536b5c;">Safe &amp; Disease Free</small>
+              </div>
+            </div>
+
+            <div class="hero-floating-card floating-card-2">
+              <div class="floating-icon" style="background:#ffebee; color:#c62828;">⚠</div>
+              <div>
+                <strong style="display:block; font-size:0.9rem; color:#b71c1c;">Early Blight Warning</strong>
+                <small style="color:#536b5c;">Timely spray advice saves yield</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== How It Works Section ==================== -->
+  <section class="section section-alt" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Simple 3-Step Process</span>
+        <h2 class="section-title">How It Works for Farmers</h2>
+        <p class="section-subtitle">You do not need any technical knowledge. Just follow three easy steps from your mobile phone or computer.</p>
+      </div>
+
+      <div class="steps-grid">
+        <!-- Step 1 -->
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <div style="font-size:2.5rem; margin-bottom:1rem;">📸</div>
+          <h3>Upload or Snap Photo</h3>
+          <p>Take a clear picture of the infected or suspicious cotton leaf using your phone camera or choose an existing photo from your gallery.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <div style="font-size:2.5rem; margin-bottom:1rem;">⚡</div>
+          <h3>AI Analyzes The Leaf</h3>
+          <p>Our deep learning Convolutional Neural Network (CNN) examines the leaf texture, spots, veins, and discoloration in seconds.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <div style="font-size:2.5rem; margin-bottom:1rem;">📋</div>
+          <h3>Get Result &amp; Treatment</h3>
+          <p>See the disease name, confidence score, infection severity level, and step-by-step recommendations for organic and chemical sprays.</p>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="farmer-login.html" class="btn btn-primary" id="btn-how-it-works-cta">
+          Try A Test Scan Now →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Key Features Section ==================== -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Powerful Features</span>
+        <h2 class="section-title">Designed Specifically for Cotton Growers</h2>
+        <p class="section-subtitle">Everything a farmer needs to diagnose, prevent, and treat crop infections quickly.</p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card">
+          <div class="feature-icon-box">📤</div>
+          <h3>Upload Leaf Image</h3>
+          <p>Supports drag-and-drop, file upload, or direct mobile camera capture. You can also pick from ready-made sample leaves to see how it works.</p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card">
+          <div class="feature-icon-box">🔬</div>
+          <h3>Disease Prediction</h3>
+          <p>Accurately classifies Healthy leaves, Bacterial Blight, Cotton Leaf Curl Virus (CLCuV), and Target Spot / Alternaria leaf spots.</p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card">
+          <div class="feature-icon-box">📊</div>
+          <h3>Confidence Score</h3>
+          <p>Displays an honest percentage of model certainty (e.g. 96.4% confidence) so you can make informed decisions with clarity.</p>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="feature-card">
+          <div class="feature-icon-box">🌡️</div>
+          <h3>Disease Severity Index</h3>
+          <p>Categorizes the damage into Mild, Moderate, or Severe stages so you know whether urgent chemical intervention is needed.</p>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="feature-card">
+          <div class="feature-icon-box">📚</div>
+          <h3>Disease Information</h3>
+          <p>Complete educational encyclopedia with photographs, symptom descriptions, causes, and weather factors that trigger outbreaks.</p>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="feature-card">
+          <div class="feature-icon-box">🕒</div>
+          <h3>Prediction History</h3>
+          <p>Automatically records your previous leaf scans with date and time, enabling you to track how your field is recovering over time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Common Cotton Diseases Showcase ==================== -->
+  <section class="section section-alt" id="diseases-preview">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Common Threats</span>
+        <h2 class="section-title">Major Cotton Leaf Diseases We Detect</h2>
+        <p class="section-subtitle">Identify these typical visual signs in your cotton field before they spread.</p>
+      </div>
+
+      <div class="disease-preview-grid">
+        <!-- Disease 1 -->
+        <div class="disease-preview-card">
+          <img src="assets/images/bacterial-blight.svg" alt="Bacterial Blight cotton leaf" class="disease-card-img">
+          <div class="disease-card-body">
+            <span class="badge badge-danger mb-1" style="align-self:flex-start;">Bacterial</span>
+            <h4>Bacterial Blight</h4>
+            <p>Angular water-soaked lesions that turn dark brown or black, bounded strictly by leaf veins.</p>
+            <a href="diseases.html#bacterial-blight" class="btn btn-outline btn-sm">Learn Symptoms &amp; Cure →</a>
+          </div>
+        </div>
+
+        <!-- Disease 2 -->
+        <div class="disease-preview-card">
+          <img src="assets/images/curl-virus.svg" alt="Cotton Leaf Curl Virus" class="disease-card-img">
+          <div class="disease-card-body">
+            <span class="badge badge-warning mb-1" style="align-self:flex-start;">Viral</span>
+            <h4>Cotton Leaf Curl Virus</h4>
+            <p>Upward and inward curling of leaf margins with swollen, thickened veins and stunted growth.</p>
+            <a href="diseases.html#curl-virus" class="btn btn-outline btn-sm">Learn Symptoms &amp; Cure →</a>
+          </div>
+        </div>
+
+        <!-- Disease 3 -->
+        <div class="disease-preview-card">
+          <img src="assets/images/target-spot.svg" alt="Target Spot Alternaria" class="disease-card-img">
+          <div class="disease-card-body">
+            <span class="badge badge-warning mb-1" style="align-self:flex-start;">Fungal</span>
+            <h4>Target Spot (Alternaria)</h4>
+            <p>Circular brown spots with distinctive concentric rings resembling a bullseye or target.</p>
+            <a href="diseases.html#target-spot" class="btn btn-outline btn-sm">Learn Symptoms &amp; Cure →</a>
+          </div>
+        </div>
+
+        <!-- Disease 4 -->
+        <div class="disease-preview-card">
+          <img src="assets/images/healthy-leaf.svg" alt="Healthy Cotton Leaf" class="disease-card-img">
+          <div class="disease-card-body">
+            <span class="badge badge-healthy mb-1" style="align-self:flex-start;">Healthy</span>
+            <h4>Healthy Cotton Leaf</h4>
+            <p>Vibrant uniform green foliage with unblemished lobed edges and healthy vascular veins.</p>
+            <a href="diseases.html#healthy-leaf" class="btn btn-outline btn-sm">Best Practices Guide →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Farmer Benefits Section ==================== -->
+  <section class="section" id="benefits">
+    <div class="container">
+      <div class="benefits-wrapper">
+        <div class="benefits-grid">
+          <div class="benefits-content">
+            <h2>Why Cotton Farmers Choose Our AI Tool</h2>
+            <p>Early disease identification saves up to 30% of cotton harvest losses and eliminates unnecessary pesticide spending.</p>
+
+            <ul class="benefits-list">
+              <li class="benefit-item">
+                <div class="benefit-icon">✓</div>
+                <div class="benefit-text">
+                  <h4>Saves Crop Yield &amp; Money</h4>
+                  <p>Spot fungal and bacterial attacks before they spread to whole cotton bolls and ruin the harvest.</p>
+                </div>
+              </li>
+
+              <li class="benefit-item">
+                <div class="benefit-icon">✓</div>
+                <div class="benefit-text">
+                  <h4>Specific Spray Dosages</h4>
+                  <p>Clear spray recommendations in grams or milliliters per liter prevent overuse of expensive chemicals.</p>
+                </div>
+              </li>
+
+              <li class="benefit-item">
+                <div class="benefit-icon">✓</div>
+                <div class="benefit-text">
+                  <h4>Simple English &amp; Easy Controls</h4>
+                  <p>Large buttons, big text, and zero complicated agricultural jargon.</p>
+                </div>
+              </li>
+
+              <li class="benefit-item">
+                <div class="benefit-icon">✓</div>
+                <div class="benefit-text">
+                  <h4>Explainable AI (Grad-CAM)</h4>
+                  <p>See exactly which spots on your cotton leaf triggered the AI model's decision.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="benefits-visual-box">
+            <div class="cta-banner">
+              <div style="font-size:3rem; margin-bottom:0.75rem;">🚜</div>
+              <h3>Ready to Scan Your Crop?</h3>
+              <p style="color:var(--text-muted); margin-bottom:1.5rem;">Join fellow cotton farmers who use this tool to inspect their fields every week.</p>
+              <a href="farmer-login.html" class="btn btn-primary btn-block btn-lg" id="cta-bottom-start">
+                Start Disease Detection Now
+              </a>
+              <small style="display:block; margin-top:1rem; color:var(--text-light);">
+                No special hardware needed • Works on any smartphone
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Public Footer ==================== -->
+  <footer class="public-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-logo" style="color:#ffffff; margin-bottom:1rem;">
+            <div class="brand-icon" style="background:#52b788; color:#1b4332;">🌱</div>
+            <span>Cotton Leaf Disease Detection</span>
+          </div>
+          <p>
+            An Artificial Intelligence &amp; Deep Learning college project dedicated to empowering farmers with instant, accurate, and explainable crop health diagnostics.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#features">Key Features</a></li>
+            <li><a href="diseases.html">Diseases Encyclopedia</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Farmer Portal</h4>
+          <ul class="footer-links">
+            <li><a href="farmer-login.html">Farmer Login</a></li>
+            <li><a href="farmer-register.html">Farmer Registration</a></li>
+            <li><a href="farmer-login.html">Detect Leaf Disease</a></li>
+            <li><a href="farmer-login.html">View Scan History</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Administration</h4>
+          <ul class="footer-links">
+            <li><a href="admin-login.html">Admin Portal Login</a></li>
+            <li><a href="admin-login.html">Model Benchmarks</a></li>
+            <li><a href="admin-login.html">Detection Records</a></li>
+          </ul>
+          <div style="margin-top:1.25rem;">
+            <span class="badge badge-healthy" style="background:rgba(82, 183, 136, 0.2); color:#a7d7b5; text-transform:none;">
+              ● System Status: Operational
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Cotton Leaf Disease Detection System. College Final Year Project.</p>
+        <p>Built with Deep Learning (CNN) &amp; Modern Web Technologies.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

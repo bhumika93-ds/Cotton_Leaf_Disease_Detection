@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal Login | Cotton Leaf Disease AI</title>
+  <meta name="description" content="Administrator sign-in and first-time admin setup for the Cotton Leaf Disease Detection Portal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .admin-auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(135deg, #0b1f14 0%, #1b4332 100%);
+    }
+    .admin-auth-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.25rem;
+    }
+    .admin-auth-card {
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      max-width: 460px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .admin-card-header {
+      background: #0f2c1f;
+      color: #ffffff;
+      padding: 2.25rem 2rem 2rem;
+      text-align: center;
+      border-bottom: 3px solid var(--primary-accent);
+    }
+    .admin-card-header h1 {
+      color: #ffffff;
+      font-size: 1.65rem;
+      margin-top: 0.5rem;
+    }
+    .admin-card-body {
+      padding: 2.25rem 2rem;
+    }
+    .auth-banner-error {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: var(--radius-md);
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .auth-banner-success {
+      display: none;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      border-radius: var(--radius-md);
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .auth-banner-info {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #075985;
+      border-radius: var(--radius-md);
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .pwd-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pwd-toggle-btn {
+      position: absolute;
+      right: 0.75rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body class="admin-auth-wrapper">
+
+  <header style="padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between;">
+    <a href="index.html" class="brand-logo" style="color:#ffffff;">
+      <div class="brand-icon" style="background:var(--primary-accent); color:#0b1f14;">⚙️</div>
+      <span style="color:#ffffff;">Cotton AI • Admin Portal</span>
+    </a>
+    <a href="index.html" class="btn btn-outline btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.4);">
+      ← Back to Home
+    </a>
+  </header>
+
+  <main class="admin-auth-container">
+    <div class="admin-auth-card">
+      <div class="admin-card-header">
+        <div style="font-size: 2.5rem;" id="admin-header-icon">🔐</div>
+        <h1 id="admin-header-title">Admin Portal</h1>
+        <p style="color: #9cbda9; font-size: 0.9rem; margin: 0;" id="admin-header-subtitle">
+          Checking administrator configuration...
+        </p>
+      </div>
+
+      <div class="admin-card-body">
+        <div id="admin-auth-alert" class="auth-banner-error" role="alert"></div>
+        <div id="admin-auth-success" class="auth-banner-success" role="status"></div>
+
+        <!-- Loading state while querying /api/admin/setup-status -->
+        <div id="admin-loading-section" style="text-align:center; padding:1.5rem 0; color:var(--text-muted); font-size:0.92rem;">
+          Connecting to backend authentication service...
+        </div>
+
+        <!-- First-Time Admin Setup Screen (shown only when 0 admin accounts exist in DB) -->
+        <div id="admin-setup-section" style="display:none;">
+          <div class="auth-banner-info">
+            <strong>First-Time Setup Required:</strong> No administrator account exists in the database yet. Create your own Admin ID and Password below.
+          </div>
+
+          <form id="admin-setup-form" autocomplete="off">
+            <div class="form-group">
+              <label for="setup-admin-id" class="form-label">Preferred Admin ID / Username</label>
+              <input
+                type="text"
+                id="setup-admin-id"
+                class="form-control"
+                placeholder="Choose your Admin ID (min 3 characters, no spaces)"
+                autocomplete="off"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="setup-admin-pass" class="form-label">Preferred Admin Password</label>
+              <div class="pwd-input-wrap">
+                <input
+                  type="password"
+                  id="setup-admin-pass"
+                  class="form-control"
+                  placeholder="Create password (min 6 characters)"
+                  autocomplete="new-password"
+                  required
+                  style="padding-right: 2.75rem;"
+                >
+                <button type="button" class="pwd-toggle-btn" data-target="setup-admin-pass" aria-label="Toggle password visibility">
+                  👁️
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="setup-admin-confirm" class="form-label">Confirm Admin Password</label>
+              <div class="pwd-input-wrap">
+                <input
+                  type="password"
+                  id="setup-admin-confirm"
+                  class="form-control"
+                  placeholder="Re-enter your Admin Password"
+                  autocomplete="new-password"
+                  required
+                  style="padding-right: 2.75rem;"
+                >
+                <button type="button" class="pwd-toggle-btn" data-target="setup-admin-confirm" aria-label="Toggle confirm password visibility">
+                  👁️
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-3" id="btn-setup-submit" style="background:#1b4332;">
+              Create Admin Account →
+            </button>
+          </form>
+        </div>
+
+        <!-- Standard Admin Login Screen -->
+        <div id="admin-login-section" style="display:none;">
+          <form id="admin-login-form" autocomplete="off">
+            <div class="form-group">
+              <label for="admin-id" class="form-label">Admin ID / Username</label>
+              <input
+                type="text"
+                id="admin-id"
+                class="form-control"
+                placeholder="Enter your Admin ID"
+                autocomplete="username"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="admin-pass" class="form-label">Admin Password</label>
+              <div class="pwd-input-wrap">
+                <input
+                  type="password"
+                  id="admin-pass"
+                  class="form-control"
+                  placeholder="Enter your Admin Password"
+                  autocomplete="current-password"
+                  required
+                  style="padding-right: 2.75rem;"
+                >
+                <button type="button" class="pwd-toggle-btn" data-target="admin-pass" aria-label="Toggle password visibility">
+                  👁️
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-3" id="btn-admin-submit" style="background:#1b4332;">
+              Access Admin Dashboard →
+            </button>
+          </form>
+
+          <div style="text-align:center; margin-top:1rem;">
+            <button type="button" id="btn-show-reset-view" style="background:none; border:none; color:var(--primary); font-size:0.86rem; font-weight:600; cursor:pointer; text-decoration:underline;">
+              Forgot or Reset Admin Password?
+            </button>
+          </div>
+        </div>
+
+        <!-- Secure Admin Password Reset Section (only when an admin exists) -->
+        <div id="admin-reset-section" style="display:none;">
+          <div class="auth-banner-info">
+            Verify using your <strong>Current Password</strong>, or generate a 1-time <strong>Recovery Code</strong> (printed only in your Flask backend terminal window).
+          </div>
+
+          <form id="admin-reset-form" autocomplete="off">
+            <div class="form-group">
+              <label for="reset-admin-id" class="form-label">Admin ID / Username</label>
+              <input type="text" id="reset-admin-id" class="form-control" placeholder="Enter your existing Admin ID" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Verification Method</label>
+              <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+                <button type="button" id="btn-mode-current" class="btn btn-primary btn-sm" style="flex:1; background:#1b4332;">Current Password</button>
+                <button type="button" id="btn-mode-recovery" class="btn btn-outline btn-sm" style="flex:1;">Terminal Recovery Code</button>
+              </div>
+            </div>
+
+            <div class="form-group" id="group-reset-current">
+              <label for="reset-current-pass" class="form-label">Current Admin Password</label>
+              <input type="password" id="reset-current-pass" class="form-control" placeholder="Enter current password">
+            </div>
+
+            <div id="group-reset-recovery" style="display:none;">
+              <div style="margin-bottom:0.75rem;">
+                <button type="button" id="btn-generate-recovery" class="btn btn-outline btn-block btn-sm">
+                  Print Recovery Code in Flask Terminal
+                </button>
+              </div>
+              <div class="form-group">
+                <label for="reset-recovery-code" class="form-label">One-Time Recovery Code (from Flask Terminal)</label>
+                <input type="text" id="reset-recovery-code" class="form-control" placeholder="Enter 8-character code from terminal">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reset-new-pass" class="form-label">New Admin Password</label>
+              <input type="password" id="reset-new-pass" class="form-control" placeholder="New password (min 6 characters)" required>
+            </div>
+
+            <div class="form-group">
+              <label for="reset-confirm-pass" class="form-label">Confirm New Password</label>
+              <input type="password" id="reset-confirm-pass" class="form-control" placeholder="Re-enter new password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-2" id="btn-reset-submit" style="background:#1b4332;">
+              Update Admin Password →
+            </button>
+          </form>
+
+          <div style="text-align:center; margin-top:1rem;">
+            <button type="button" id="btn-back-to-login" style="background:none; border:none; color:var(--primary); font-size:0.86rem; font-weight:600; cursor:pointer;">
+              ← Back to Admin Login
+            </button>
+          </div>
+        </div>
+
+        <!-- Connection Retry Bar (shown only when backend is unreachable) -->
+        <div id="admin-retry-box" style="display:none; text-align:center; margin-top:1rem;">
+          <button type="button" id="btn-retry-backend" class="btn btn-outline btn-sm">
+            🔄 Retry Backend Connection
+          </button>
+        </div>
+
+        <div style="text-align: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light);">
+          <a href="farmer-login.html" style="font-size: 0.9rem; color: var(--primary); font-weight:600;">
+            ← Switch to Farmer Portal
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const alertBox = document.getElementById('admin-auth-alert');
+    const successBox = document.getElementById('admin-auth-success');
+    const loadingSection = document.getElementById('admin-loading-section');
+    const setupSection = document.getElementById('admin-setup-section');
+    const loginSection = document.getElementById('admin-login-section');
+    const resetSection = document.getElementById('admin-reset-section');
+    const retryBox = document.getElementById('admin-retry-box');
+    const headerTitle = document.getElementById('admin-header-title');
+    const headerSubtitle = document.getElementById('admin-header-subtitle');
+    const headerIcon = document.getElementById('admin-header-icon');
+    let resetMode = 'current';
+
+    function showSingleError(msg) {
+      if (successBox) successBox.style.display = 'none';
+      if (alertBox) {
+        alertBox.textContent = msg;
+        alertBox.style.display = 'block';
+      }
+    }
+
+    function showSingleSuccess(msg) {
+      if (alertBox) alertBox.style.display = 'none';
+      if (successBox) {
+        successBox.textContent = msg;
+        successBox.style.display = 'block';
+      }
+    }
+
+    function clearMessages() {
+      if (alertBox) alertBox.style.display = 'none';
+      if (successBox) successBox.style.display = 'none';
+    }
+
+    function showSetupView() {
+      loadingSection.style.display = 'none';
+      loginSection.style.display = 'none';
+      resetSection.style.display = 'none';
+      retryBox.style.display = 'none';
+      setupSection.style.display = 'block';
+      headerIcon.textContent = '🛠️';
+      headerTitle.textContent = 'First-Time Admin Setup';
+      headerSubtitle.textContent = 'Configure your personal Administrator credentials';
+    }
+
+    function showLoginView() {
+      loadingSection.style.display = 'none';
+      setupSection.style.display = 'none';
+      resetSection.style.display = 'none';
+      loginSection.style.display = 'block';
+      headerIcon.textContent = '🔐';
+      headerTitle.textContent = 'Admin Login';
+      headerSubtitle.textContent = 'Sign in with your Admin ID and Password';
+    }
+
+    function showResetView() {
+      loadingSection.style.display = 'none';
+      setupSection.style.display = 'none';
+      loginSection.style.display = 'none';
+      retryBox.style.display = 'none';
+      resetSection.style.display = 'block';
+      headerIcon.textContent = '🔑';
+      headerTitle.textContent = 'Reset Admin Password';
+      headerSubtitle.textContent = 'Verify identity to update administrator password';
+    }
+
+    // Bind password visibility toggles
+    document.querySelectorAll('.pwd-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.getAttribute('data-target'));
+        if (!target) return;
+        const isPwd = target.type === 'password';
+        target.type = isPwd ? 'text' : 'password';
+        btn.textContent = isPwd ? '🔒' : '👁️';
+      });
+    });
+
+    // Check URL reason banners
+    const urlParams = new URLSearchParams(window.location.search);
+    const errParam = urlParams.get('error');
+    if (errParam === 'farmer_denied') {
+      showSingleError('Access denied: Farmer accounts cannot access the Admin Portal. Please sign in with an Admin account.');
+    } else if (errParam === 'auth_required') {
+      showSingleError('Administrator authentication required. Please log in to continue.');
+    }
+
+    async function loadAdminPortalState() {
+      loadingSection.style.display = 'block';
+      setupSection.style.display = 'none';
+      loginSection.style.display = 'none';
+      resetSection.style.display = 'none';
+      retryBox.style.display = 'none';
+
+      try {
+        const health = await CottonAPI.checkHealth();
+        if (!health || health.isNetworkError || health.status === undefined) {
+          loadingSection.style.display = 'none';
+          showLoginView();
+          retryBox.style.display = 'block';
+          showSingleError((health && health.error) || `Unable to connect to Flask backend server at ${CottonAPI.SERVER_URL}. Please start the backend using: python app.py`);
+          return;
+        }
+
+        const statusRes = await CottonAPI.getAdminSetupStatus();
+        if (statusRes && statusRes.success) {
+          retryBox.style.display = 'none';
+          if (statusRes.has_admin) {
+            showLoginView();
+          } else {
+            showSetupView();
+          }
+          return;
+        }
+        loadingSection.style.display = 'none';
+        showLoginView();
+        retryBox.style.display = 'block';
+        showSingleError((statusRes && statusRes.error) || 'Unable to connect to Flask backend server.');
+      } catch (err) {
+        loadingSection.style.display = 'none';
+        showLoginView();
+        retryBox.style.display = 'block';
+        const serverUrl = (typeof CottonAPI !== 'undefined' && CottonAPI.SERVER_URL) ? CottonAPI.SERVER_URL : 'http://localhost:5000';
+        showSingleError(`Unable to connect to Flask backend server at ${serverUrl}. Please start the backend using: python app.py`);
+      }
+    }
+
+    // Check setup status from backend on load
+    document.addEventListener('DOMContentLoaded', loadAdminPortalState);
+    document.getElementById('btn-retry-backend').addEventListener('click', () => {
+      clearMessages();
+      loadAdminPortalState();
+    });
+
+    // Reset view navigation & verification mode toggles
+    document.getElementById('btn-show-reset-view').addEventListener('click', () => {
+      clearMessages();
+      const typedId = document.getElementById('admin-id').value.trim();
+      if (typedId) document.getElementById('reset-admin-id').value = typedId;
+      showResetView();
+    });
+
+    document.getElementById('btn-back-to-login').addEventListener('click', () => {
+      clearMessages();
+      showLoginView();
+    });
+
+    document.getElementById('btn-mode-current').addEventListener('click', () => {
+      resetMode = 'current';
+      document.getElementById('group-reset-current').style.display = 'block';
+      document.getElementById('group-reset-recovery').style.display = 'none';
+      document.getElementById('btn-mode-current').className = 'btn btn-primary btn-sm';
+      document.getElementById('btn-mode-current').style.background = '#1b4332';
+      document.getElementById('btn-mode-recovery').className = 'btn btn-outline btn-sm';
+      document.getElementById('btn-mode-recovery').style.background = '';
+    });
+
+    document.getElementById('btn-mode-recovery').addEventListener('click', () => {
+      resetMode = 'recovery';
+      document.getElementById('group-reset-current').style.display = 'none';
+      document.getElementById('group-reset-recovery').style.display = 'block';
+      document.getElementById('btn-mode-recovery').className = 'btn btn-primary btn-sm';
+      document.getElementById('btn-mode-recovery').style.background = '#1b4332';
+      document.getElementById('btn-mode-current').className = 'btn btn-outline btn-sm';
+      document.getElementById('btn-mode-current').style.background = '';
+    });
+
+    document.getElementById('btn-generate-recovery').addEventListener('click', async () => {
+      clearMessages();
+      const adminId = document.getElementById('reset-admin-id').value.trim();
+      if (!adminId) {
+        showSingleError('Please enter your Admin ID first before requesting a recovery code.');
+        return;
+      }
+      const res = await CottonAPI.requestAdminRecovery(adminId);
+      if (res && res.success) {
+        showSingleSuccess(res.message);
+      } else {
+        showSingleError((res && res.error) || 'Failed to generate recovery code.');
+      }
+    });
+
+    document.getElementById('admin-reset-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessages();
+
+      const adminId = document.getElementById('reset-admin-id').value.trim();
+      const currentPassword = document.getElementById('reset-current-pass').value;
+      const recoveryCode = document.getElementById('reset-recovery-code').value.trim();
+      const newPassword = document.getElementById('reset-new-pass').value;
+      const confirmPassword = document.getElementById('reset-confirm-pass').value;
+
+      if (!adminId) {
+        showSingleError('Admin ID is required.');
+        return;
+      }
+      if (resetMode === 'current' && !currentPassword) {
+        showSingleError('Please enter your Current Admin Password.');
+        return;
+      }
+      if (resetMode === 'recovery' && !recoveryCode) {
+        showSingleError('Please enter the 1-time Recovery Code printed in the Flask terminal.');
+        return;
+      }
+      if (!newPassword || newPassword.length < 6) {
+        showSingleError('New Admin Password must be at least 6 characters long.');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showSingleError('New Password and Confirm Password do not match.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-reset-submit');
+      const origText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Updating password...';
+
+      try {
+        const payload = {
+          admin_id: adminId,
+          new_password: newPassword,
+          confirm_password: confirmPassword
+        };
+        if (resetMode === 'current') payload.current_password = currentPassword;
+        else payload.recovery_code = recoveryCode;
+
+        const res = await CottonAPI.resetAdminPassword(payload);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origText;
+
+        if (res && res.success) {
+          document.getElementById('admin-reset-form').reset();
+          document.getElementById('admin-login-form').reset();
+          showLoginView();
+          showSingleSuccess(res.message || 'Password updated! Please sign in with your new password.');
+          return;
+        }
+
+        showSingleError((res && res.error) || 'Could not reset administrator password.');
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origText;
+        showSingleError('Unable to connect to Flask backend server.');
+      }
+    });
+
+    // First-Time Admin Setup submission (does NOT auto-login)
+    document.getElementById('admin-setup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessages();
+
+      const adminId = document.getElementById('setup-admin-id').value.trim();
+      const password = document.getElementById('setup-admin-pass').value;
+      const confirmPassword = document.getElementById('setup-admin-confirm').value;
+      const submitBtn = document.getElementById('btn-setup-submit');
+      const origText = submitBtn.innerHTML;
+
+      if (!adminId || adminId.length < 3) {
+        showSingleError('Admin ID must be at least 3 characters long.');
+        return;
+      }
+      if (/\s/.test(adminId)) {
+        showSingleError('Admin ID cannot contain spaces.');
+        return;
+      }
+      if (!password || password.length < 6) {
+        showSingleError('Admin Password must be at least 6 characters long.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        showSingleError('Admin Password and Confirm Password do not match.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Creating admin account...';
+
+      try {
+        const health = await CottonAPI.checkHealth();
+        if (!health || health.isNetworkError || health.status === undefined) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origText;
+          retryBox.style.display = 'block';
+          showSingleError((health && health.error) || `Unable to connect to Flask backend server at ${CottonAPI.SERVER_URL}. Please start the backend using: python app.py`);
+          return;
+        }
+
+        const res = await CottonAPI.adminSetup(adminId, password, confirmPassword);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origText;
+
+        if (res && res.success) {
+          // Clear setup form and transition cleanly to Admin Login without auto-login
+          document.getElementById('admin-setup-form').reset();
+          document.getElementById('admin-login-form').reset();
+          showLoginView();
+          showSingleSuccess('Admin account created successfully! Please sign in with your new Admin ID and Password.');
+          document.getElementById('admin-id').focus();
+          return;
+        }
+
+        if (res && res.error_type === 'SETUP_ALREADY_COMPLETED') {
+          showLoginView();
+        }
+        showSingleError((res && res.error) || 'Could not create administrator account.');
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origText;
+        showSingleError('Unable to connect to Flask backend server.');
+      }
+    });
+
+    // Admin Login submission
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessages();
+
+      const adminId = document.getElementById('admin-id').value.trim();
+      const password = document.getElementById('admin-pass').value;
+      const submitBtn = document.getElementById('btn-admin-submit');
+      const origText = submitBtn.innerHTML;
+
+      if (!adminId || !password) {
+        showSingleError('Please enter both Admin ID and Admin Password.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Verifying credentials...';
+
+      try {
+        const health = await CottonAPI.checkHealth();
+        if (!health || health.isNetworkError || health.status === undefined) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origText;
+          retryBox.style.display = 'block';
+          showSingleError((health && health.error) || `Unable to connect to Flask backend server at ${CottonAPI.SERVER_URL}. Please start the backend using: python app.py`);
+          return;
+        }
+
+        const res = await CottonAPI.adminLogin(adminId, password);
+        if (res && res.success && res.admin && String(res.admin.role || '').toLowerCase() === 'admin') {
+          localStorage.setItem('cotton_current_admin', JSON.stringify(res.admin));
+          if (res.admin_token) {
+            sessionStorage.setItem('cotton_admin_token', res.admin_token);
+          }
+          window.location.href = 'admin-dashboard.html';
+          return;
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origText;
+        if (res && res.error_type === 'ADMIN_SETUP_REQUIRED') {
+          showSetupView();
+        }
+        showSingleError((res && res.error) || 'Invalid Admin ID or Password.');
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origText;
+        showSingleError('Unable to connect to Flask backend server.');
+      }
+    });
+  </script>
+</body>
+</html>

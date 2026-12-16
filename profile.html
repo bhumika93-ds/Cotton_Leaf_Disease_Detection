@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Profile | Cotton Leaf Disease Detection</title>
+  <meta name="description" content="View and update your farmer profile, crop acreage, cotton variety, and farm location details.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .profile-hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 2.25rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+    .profile-avatar-large {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      border: 4px solid var(--primary-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .profile-hero-info h1 {
+      color: #ffffff;
+      font-size: 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .profile-hero-info p {
+      color: #bfe0cc;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 992px) {
+      .profile-hero {
+        flex-direction: column;
+        text-align: center;
+      }
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Farmer Sidebar -->
+    <aside class="app-sidebar" aria-label="Farmer Navigation">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <span style="font-size: 1.5rem;">🌱</span>
+          <span>Cotton AI</span>
+        </a>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebar-avatar">F</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebar-farmer-name">Farmer Member</div>
+          <div class="sidebar-user-role">Cotton Farmer</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-heading">Farmer Menu</li>
+        <li>
+          <a href="dashboard.html" class="sidebar-link">
+            <span>📊</span> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="detect.html" class="sidebar-link">
+            <span>📸</span> Detect Disease
+          </a>
+        </li>
+        <li>
+          <a href="history.html" class="sidebar-link">
+            <span>🕒</span> Prediction History
+          </a>
+        </li>
+        <li>
+          <a href="treatments.html" class="sidebar-link">
+            <span>💊</span> Treatments Guide
+          </a>
+        </li>
+        <li>
+          <a href="profile.html" class="sidebar-link active">
+            <span>👤</span> Profile
+          </a>
+        </li>
+
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-block btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.3);" onclick="logoutUser()">
+          <span>🚪</span> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <button type="button" class="btn btn-light btn-sm" id="sidebar-toggle" style="display:none;" aria-label="Toggle Sidebar">
+            ☰
+          </button>
+          <h2 style="font-size:1.25rem; margin:0;">Farmer Profile &amp; Farm Settings</h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <a href="dashboard.html" class="btn btn-light btn-sm">
+            ← Back to Dashboard
+          </a>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Profile Banner -->
+        <div class="profile-hero">
+          <div class="profile-avatar-large" id="profile-avatar-big">F</div>
+          <div class="profile-hero-info">
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.25rem;">
+              <h1 id="profile-name-banner">Farmer Profile</h1>
+              <span class="badge badge-healthy">Verified Farmer</span>
+            </div>
+            <p id="profile-location-banner">
+              📍 Cotton Health Monitoring Member
+            </p>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <!-- Edit Profile Form Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Edit Personal &amp; Farm Details</h3>
+              <small style="color:var(--text-muted);">Updates saved locally and synced with server</small>
+            </div>
+            <div class="card-body">
+              <form id="profile-edit-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-name" class="form-label">Full Name</label>
+                    <input type="text" id="prof-name" class="form-control" placeholder="Enter your full name" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-phone" class="form-label">Phone Number</label>
+                    <input type="tel" id="prof-phone" class="form-control" placeholder="+91 Mobile number" required>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-village" class="form-label">Village</label>
+                    <input type="text" id="prof-village" class="form-control" placeholder="Village name" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-district" class="form-label">District</label>
+                    <input type="text" id="prof-district" class="form-control" placeholder="District name" required>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-state" class="form-label">State</label>
+                    <select id="prof-state" class="form-control">
+                      <option value="Maharashtra" selected>Maharashtra</option>
+                      <option value="Gujarat">Gujarat</option>
+                      <option value="Telangana">Telangana</option>
+                      <option value="Haryana">Haryana</option>
+                      <option value="Punjab">Punjab</option>
+                      <option value="Karnataka">Karnataka</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-acreage" class="form-label">Total Cotton Acreage</label>
+                    <input type="text" id="prof-acreage" class="form-control" placeholder="e.g. 10 Acres" required>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-variety" class="form-label">Primary Cotton Variety</label>
+                    <select id="prof-variety" class="form-control">
+                      <option value="Bt Cotton (BG-II)" selected>Bt Cotton (Bollgard-II)</option>
+                      <option value="Hybrid Cotton">Hybrid Cotton</option>
+                      <option value="Desi Cotton">Desi Cotton (Arboreum)</option>
+                      <option value="Organic Certified">Organic Certified Non-Bt</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-irrigation" class="form-label">Irrigation System</label>
+                    <select id="prof-irrigation" class="form-control">
+                      <option value="Drip Irrigation" selected>Drip Irrigation</option>
+                      <option value="Furrow Irrigation">Furrow / Flood Irrigation</option>
+                      <option value="Rainfed (Barani)">Rainfed (Dryland)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="btn-save-profile">
+                  💾 Save Profile Changes
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Farm Summary & Quick Stats -->
+          <div>
+            <div class="card mb-3">
+              <div class="card-header">
+                <h3 class="card-title">🌱 Farm Summary</h3>
+              </div>
+              <div class="card-body" style="font-size:0.92rem;">
+                <div style="display:flex; justify-content:space-between; padding:0.6rem 0; border-bottom:1px solid var(--border-light);">
+                  <span style="color:var(--text-muted);">Registered Soil Type:</span>
+                  <strong>Black Cotton Soil (Regur)</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:0.6rem 0; border-bottom:1px solid var(--border-light);">
+                  <span style="color:var(--text-muted);">Sowing Month:</span>
+                  <strong>June 2026</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:0.6rem 0; border-bottom:1px solid var(--border-light);">
+                  <span style="color:var(--text-muted);">Scouting Frequency:</span>
+                  <strong>Every 5–7 Days</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:0.6rem 0;">
+                  <span style="color:var(--text-muted);">Language Preference:</span>
+                  <strong>English / मराठी</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Health Status Card -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">🛡️ Crop Protection Health</h3>
+              </div>
+              <div class="card-body text-center">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🌿</div>
+                <h4>Crop Vigor: 88% Good</h4>
+                <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem;">
+                  Last scanned leaf showed Bacterial Blight under control with timely Copper Oxychloride treatment.
+                </p>
+                <a href="detect.html" class="btn btn-outline btn-block btn-sm">
+                  Run New Leaf Check
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Load stored user data into fields (API first, fallback to localStorage)
+    async function loadFarmerProfile() {
+      let u = null;
+
+      // 1. Check active server session first
+      const useSessionOnly = !localStorage.getItem('cotton_current_user') && !!sessionStorage.getItem('cotton_current_user');
+      if (typeof CottonAPI !== 'undefined' && CottonAPI.getMe) {
+        try {
+          const meRes = await CottonAPI.getMe();
+          if (meRes && meRes.success && meRes.user) {
+            u = meRes.user;
+            if (typeof setStoredFarmerUser === 'function') {
+              setStoredFarmerUser(u, !useSessionOnly);
+            } else {
+              localStorage.setItem('cotton_current_user', JSON.stringify(u));
+            }
+          }
+        } catch(err) {}
+      }
+
+      // 2. Check local or session storage if server returned null
+      if (!u) {
+        const userStr = localStorage.getItem('cotton_current_user') || sessionStorage.getItem('cotton_current_user');
+        if (userStr) {
+          try { u = JSON.parse(userStr); } catch(e) {}
+        }
+      }
+
+      // 3. If unauthenticated, redirect to login
+      if (!u || !u.id) {
+        window.location.href = 'farmer-login.html';
+        return;
+      }
+
+      // 4. Fill form with authentic data
+      if (u.name) {
+        document.getElementById('prof-name').value = u.name;
+        document.getElementById('profile-name-banner').textContent = u.name;
+        document.getElementById('sidebar-farmer-name').textContent = u.name;
+        document.getElementById('profile-avatar-big').textContent = u.name.charAt(0).toUpperCase();
+        document.getElementById('sidebar-avatar').textContent = u.name.charAt(0).toUpperCase();
+      }
+      if (u.phone) document.getElementById('prof-phone').value = u.phone;
+      if (u.village) document.getElementById('prof-village').value = u.village;
+      if (u.district) document.getElementById('prof-district').value = u.district;
+      if (u.state) document.getElementById('prof-state').value = u.state;
+      if (u.acreage) document.getElementById('prof-acreage').value = u.acreage;
+      if (u.crop) document.getElementById('prof-variety').value = u.crop;
+      if (u.irrigation) document.getElementById('prof-irrigation').value = u.irrigation;
+      
+      const loc = u.location || `${u.village || ''}, ${u.district || ''}, ${u.state || ''}`.replace(/^, |, $/g, '');
+      if (loc) document.getElementById('profile-location-banner').textContent = `📍 ${loc} • Farmer ID: #FARM-${u.id}`;
+    }
+
+    // Save profile updates to backend and local storage
+    document.getElementById('profile-edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const userStr = localStorage.getItem('cotton_current_user') || sessionStorage.getItem('cotton_current_user');
+      const useSessionOnly = !localStorage.getItem('cotton_current_user') && !!sessionStorage.getItem('cotton_current_user');
+      let currentUser = null;
+      if (userStr) {
+        try { currentUser = JSON.parse(userStr); } catch(err) {}
+      }
+      if (!currentUser || !currentUser.id) {
+        window.location.href = 'farmer-login.html';
+        return;
+      }
+
+      const updatedUser = {
+        name: document.getElementById('prof-name').value.trim(),
+        phone: document.getElementById('prof-phone').value.trim(),
+        village: document.getElementById('prof-village').value.trim(),
+        district: document.getElementById('prof-district').value.trim(),
+        state: document.getElementById('prof-state').value,
+        acreage: document.getElementById('prof-acreage').value.trim(),
+        crop: document.getElementById('prof-variety').value,
+        irrigation: document.getElementById('prof-irrigation').value,
+        location: `${document.getElementById('prof-village').value.trim()}, ${document.getElementById('prof-district').value.trim()}, ${document.getElementById('prof-state').value}`,
+        role: currentUser.role || "farmer"
+      };
+
+      if (typeof CottonAPI !== 'undefined' && CottonAPI.updateProfile) {
+        try {
+          const res = await CottonAPI.updateProfile({ user_id: currentUser.id, ...updatedUser });
+          if (res && res.success && res.user) {
+            if (typeof setStoredFarmerUser === 'function') {
+              setStoredFarmerUser(res.user, !useSessionOnly);
+            } else {
+              localStorage.setItem('cotton_current_user', JSON.stringify(res.user));
+            }
+          }
+        } catch(err) {
+          console.warn("Backend update error, saving to local cache:", err);
+        }
+      }
+
+      if (typeof setStoredFarmerUser === 'function') {
+        setStoredFarmerUser({ id: currentUser.id, ...updatedUser }, !useSessionOnly);
+      } else {
+        localStorage.setItem('cotton_current_user', JSON.stringify({ id: currentUser.id, ...updatedUser }));
+      }
+      document.getElementById('profile-name-banner').textContent = updatedUser.name;
+      document.getElementById('sidebar-farmer-name').textContent = updatedUser.name;
+      document.getElementById('profile-location-banner').textContent = `📍 ${updatedUser.location} • Farmer ID: #FARM-${currentUser.id}`;
+      document.getElementById('profile-avatar-big').textContent = updatedUser.name.charAt(0).toUpperCase();
+      document.getElementById('sidebar-avatar').textContent = updatedUser.name.charAt(0).toUpperCase();
+
+      showToast('Profile and farm details updated successfully!', 'success');
+    });
+
+    loadFarmerProfile();
+  </script>
+</body>
+</html>

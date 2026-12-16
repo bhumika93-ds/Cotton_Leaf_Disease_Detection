@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grad-CAM &amp; Model Explanation | Explainable AI for Cotton Farmers</title>
+  <meta name="description" content="Visual explanation of how our Convolutional Neural Network (CNN) detects cotton leaf diseases using Grad-CAM attention heatmaps.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    /* Interactive Split Comparison Slider */
+    .comparison-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 420px;
+      margin: 0 auto 2rem;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+      border: 3px solid var(--border-medium);
+      user-select: none;
+    }
+    .comparison-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .comparison-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      overflow: hidden;
+      width: 50%;
+      border-right: 3px solid #ffffff;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.4);
+    }
+    .comparison-overlay img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 600px;
+      max-width: none;
+      object-fit: cover;
+    }
+    .comparison-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      background: var(--primary);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      cursor: ew-resize;
+      z-index: 10;
+    }
+    .comparison-label {
+      position: absolute;
+      bottom: 1rem;
+      background: rgba(0, 0, 0, 0.75);
+      color: #ffffff;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 600;
+      z-index: 5;
+    }
+
+    /* Colormap bar */
+    .colormap-bar {
+      height: 24px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, #00008f 0%, #007fff 25%, #00ffff 50%, #7fff00 75%, #ffff00 88%, #ff0000 100%);
+      box-shadow: var(--shadow-xs);
+      border: 1px solid var(--border-medium);
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Farmer Sidebar -->
+    <aside class="app-sidebar" aria-label="Farmer Navigation">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <span style="font-size: 1.5rem;">🌱</span>
+          <span>Cotton AI</span>
+        </a>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="user-avatar-initial">F</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-display-name">Farmer Member</div>
+          <div class="sidebar-user-role">Cotton Farmer</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-heading">Farmer Menu</li>
+        <li>
+          <a href="dashboard.html" class="sidebar-link">
+            <span>📊</span> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="detect.html" class="sidebar-link">
+            <span>📸</span> Detect Disease
+          </a>
+        </li>
+        <li>
+          <a href="history.html" class="sidebar-link">
+            <span>🕒</span> Prediction History
+          </a>
+        </li>
+        <li>
+          <a href="treatments.html" class="sidebar-link">
+            <span>💊</span> Treatments Guide
+          </a>
+        </li>
+        <li>
+          <a href="gradcam.html" class="sidebar-link active">
+            <span>🔍</span> Grad-CAM AI Explainer
+          </a>
+        </li>
+
+        <li class="sidebar-heading">Account</li>
+        <li>
+          <a href="profile.html" class="sidebar-link">
+            <span>👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-block btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.3);" onclick="logoutUser()">
+          <span>🚪</span> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <button type="button" class="btn btn-light btn-sm" id="sidebar-toggle" style="display:none;" aria-label="Toggle Sidebar">
+            ☰
+          </button>
+          <h2 style="font-size:1.25rem; margin:0;">Explainable AI (Grad-CAM)</h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <a href="detect.html" class="btn btn-primary btn-sm">
+            <span>📸</span> Scan Your Own Leaf
+          </a>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <div class="mb-4">
+          <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">See Inside the AI's Mind</h1>
+          <p style="color:var(--text-muted); max-width:740px;">
+            How do you know the AI didn't just guess? <strong>Grad-CAM (Gradient-weighted Class Activation Mapping)</strong> visually highlights the exact pixels and lesion spots on the cotton leaf that guided the Convolutional Neural Network's decision.
+          </p>
+        </div>
+
+        <!-- Disease Sample Selector for Visualizer -->
+        <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:1.25rem; margin-bottom:2rem;">
+          <label style="font-size:0.9rem; font-weight:700; color:var(--primary-dark); display:block; margin-bottom:0.75rem;">
+            Select Leaf Sample to Inspect Attention Heatmap:
+          </label>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="setVisualizerSample('bacterial_blight')">
+              Bacterial Blight
+            </button>
+            <button type="button" class="btn btn-light btn-sm" onclick="setVisualizerSample('curl_virus')">
+              Leaf Curl Virus
+            </button>
+            <button type="button" class="btn btn-light btn-sm" onclick="setVisualizerSample('target_spot')">
+              Target Spot
+            </button>
+            <button type="button" class="btn btn-light btn-sm" onclick="setVisualizerSample('healthy')">
+              Healthy Leaf
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Split Comparison Slider -->
+        <div class="card mb-4" style="padding:2rem 1.5rem; text-align:center;">
+          <div class="comparison-container" id="slider-box">
+            <!-- Underneath: Grad-CAM Heatmap -->
+            <img src="assets/images/gradcam-sample.svg" alt="Grad-CAM Activation Map" class="comparison-img" id="img-under">
+            <span class="comparison-label" style="right:1rem;">Grad-CAM Heatmap →</span>
+
+            <!-- Overneath: Original Leaf Image (clipped width) -->
+            <div class="comparison-overlay" id="slider-overlay">
+              <img src="assets/images/bacterial-blight.svg" alt="Original Cotton Leaf" id="img-over">
+            </div>
+            <span class="comparison-label" style="left:1rem;">← Original Leaf</span>
+
+            <!-- Center Draggable Divider Handle -->
+            <div class="comparison-handle" id="slider-handle">↔</div>
+          </div>
+
+          <div style="max-width:540px; margin:0 auto;">
+            <input 
+              type="range" 
+              id="slider-range" 
+              min="0" 
+              max="100" 
+              value="50" 
+              style="width:100%; accent-color:var(--primary); cursor:pointer;"
+              aria-label="Drag slider to compare original leaf with activation heatmap"
+            >
+            <small style="color:var(--text-muted); display:block; margin-top:0.35rem;">
+              Drag slider left or right to peel between original leaf photo and CNN attention heatmap
+            </small>
+          </div>
+        </div>
+
+        <!-- Heatmap Color Scale Explanation -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h3 class="card-title">🎨 Understanding the Jet Color Heatmap Scale</h3>
+          </div>
+          <div class="card-body">
+            <div class="colormap-bar"></div>
+            <div class="flex-between" style="font-size:0.85rem; font-weight:600;">
+              <span style="color:#00008f;">0.0 • Deep Blue (Background / Ignored)</span>
+              <span style="color:#008888;">0.3 • Cyan (Ambient Leaf Tissue)</span>
+              <span style="color:#669900;">0.6 • Yellow (Suspicious Margin)</span>
+              <span style="color:#cc0000;">1.0 • Bright Red (Primary Disease Trigger)</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem; margin-top:1.5rem;">
+              <div style="background:#f0f7f2; border:1px solid #d8f3dc; padding:1.25rem; border-radius:var(--radius-md);">
+                <h4 style="color:var(--primary-dark); font-size:1.05rem; margin-bottom:0.4rem;">
+                  1. High Attention Regions (Red / Yellow)
+                </h4>
+                <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+                  These are the precise areas on the cotton leaf where our CNN identified water-soaked bacterial spots or viral vein curling. High neural gradients prove the model focused on real pathology.
+                </p>
+              </div>
+
+              <div style="background:#f8faf8; border:1px solid var(--border-light); padding:1.25rem; border-radius:var(--radius-md);">
+                <h4 style="color:var(--primary-dark); font-size:1.05rem; margin-bottom:0.4rem;">
+                  2. Low Attention Regions (Blue / Dark)
+                </h4>
+                <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+                  Healthy green leaf blades, background soil, shadows, or camera flash glare are suppressed by the model and receive zero attention weight, preventing false alarms.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Why Explainability Matters for Farmers -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🌾 Why Explainable AI is Critical for Agriculture</h3>
+          </div>
+          <div class="card-body">
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+              <div>
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🤝</div>
+                <h4 style="font-size:1.05rem; margin-bottom:0.35rem;">Builds Farmer Trust</h4>
+                <p style="font-size:0.88rem; color:var(--text-muted); margin:0;">
+                  Farmers should never blindly follow a black-box machine. Seeing the heatmap gives confidence before purchasing expensive spray chemicals.
+                </p>
+              </div>
+
+              <div>
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎯</div>
+                <h4 style="font-size:1.05rem; margin-bottom:0.35rem;">Verifies True Lesions</h4>
+                <p style="font-size:0.88rem; color:var(--text-muted); margin:0;">
+                  Ensures the CNN is detecting the disease itself and not confusing it with mechanical leaf tears, bird droppings, or dust.
+                </p>
+              </div>
+
+              <div>
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎓</div>
+                <h4 style="font-size:1.05rem; margin-bottom:0.35rem;">Educational Tool</h4>
+                <p style="font-size:0.88rem; color:var(--text-muted); margin:0;">
+                  Helps young farmers learn to identify early vein curling and angular spots with their own eyes during morning field walks.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Interactive Split Slider Logic
+    const sliderRange = document.getElementById('slider-range');
+    const sliderOverlay = document.getElementById('slider-overlay');
+    const sliderHandle = document.getElementById('slider-handle');
+
+    sliderRange.addEventListener('input', (e) => {
+      const val = e.target.value;
+      sliderOverlay.style.width = val + '%';
+      sliderHandle.style.left = val + '%';
+    });
+
+    // Sample switcher
+    function setVisualizerSample(key) {
+      const disease = COTTON_DATA.diseases[key] || COTTON_DATA.diseases['bacterial_blight'];
+
+      document.getElementById('img-over').src = disease.sampleImage;
+      document.getElementById('img-under').src = disease.gradcamImage;
+
+      // Update button active state
+      const buttons = event.currentTarget.parentElement.querySelectorAll('button');
+      buttons.forEach(b => {
+        b.className = 'btn btn-light btn-sm';
+      });
+      event.currentTarget.className = 'btn btn-primary btn-sm';
+
+      showToast(`Loaded ${disease.name} heatmap visual`, 'info');
+    }
+  </script>
+</body>
+</html>

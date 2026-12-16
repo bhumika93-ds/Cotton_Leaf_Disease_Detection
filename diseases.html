@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotton Disease Information &amp; Encyclopedia | AI Crop Care</title>
+  <meta name="description" content="Comprehensive farmer guide to cotton leaf diseases including Bacterial Blight, Leaf Curl Virus, Target Spot, and Fusarium Wilt with symptoms and causes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .disease-full-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      transition: all var(--transition-fast);
+    }
+    .disease-full-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-accent);
+    }
+    .disease-full-img {
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      object-fit: cover;
+      background: #f1f6f2;
+    }
+    .disease-full-body {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .filter-pill {
+      padding: 0.5rem 1.15rem;
+      border-radius: var(--radius-full);
+      background: #ffffff;
+      border: 1px solid var(--border-medium);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .filter-pill.active, .filter-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .disease-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1rem;
+      background: #fbfdfb;
+      border: 1px solid var(--border-light);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+    }
+    .disease-treatment-box {
+      background: #f0f9f4;
+      border: 1px solid #cce6d5;
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+    @media (max-width: 992px) {
+      .disease-full-card {
+        grid-template-columns: 1fr;
+      }
+      .disease-full-img {
+        height: 240px;
+      }
+    }
+    @media (max-width: 640px) {
+      .disease-info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Clean Public Navbar -->
+  <header class="public-header">
+    <div class="container">
+      <nav class="public-navbar" aria-label="Diseases Library Navigation">
+        <a href="index.html" class="brand-logo" id="public-brand-logo">
+          <div class="brand-icon" aria-hidden="true">🌱</div>
+          <span>Cotton Leaf Disease Detection</span>
+        </a>
+
+        <div class="nav-actions">
+          <a href="index.html" id="btn-public-home" class="btn btn-outline btn-sm">
+            <span>🏠</span> Home
+          </a>
+          <a href="detect.html" id="btn-public-diagnose" class="btn btn-primary btn-sm">
+            <span>📸</span> Diagnose Leaf Now
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section" style="padding: 2.5rem 0 4rem;">
+    <div class="container">
+      <div class="mb-4">
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Cotton Leaf Diseases Library</h1>
+        <p style="color:var(--text-muted); max-width:780px;">
+          Recognize visual symptoms, favorable weather triggers, and recommended prevention &amp; treatment steps for all 8 cotton leaf classifications supported by our AI diagnosis model.
+        </p>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="filter-pills" role="tablist" aria-label="Disease Category Filters">
+        <button type="button" class="filter-pill active" onclick="filterDiseases('all', this)">All Classes (8)</button>
+        <button type="button" class="filter-pill" onclick="filterDiseases('fungal', this)">Fungal (5)</button>
+        <button type="button" class="filter-pill" onclick="filterDiseases('bacterial', this)">Bacterial (1)</button>
+        <button type="button" class="filter-pill" onclick="filterDiseases('viral', this)">Viral (1)</button>
+        <button type="button" class="filter-pill" onclick="filterDiseases('healthy', this)">Healthy (1)</button>
+      </div>
+
+        <!-- Disease 1: Bacterial Blight -->
+        <article class="disease-full-card disease-card-item" data-type="bacterial" id="bacterial-blight">
+          <img src="assets/images/bacterial-blight.svg" alt="Bacterial Blight on Cotton Leaf" class="disease-full-img">
+          <div class="disease-full-body">
+            <div class="flex-between mb-1">
+              <div>
+                <span class="badge badge-danger">Bacterial Disease</span>
+                <span class="badge badge-warning" style="margin-left:0.5rem;">High Yield Risk</span>
+              </div>
+              <small style="color:var(--text-light); font-weight:600;">Class #1</small>
+            </div>
+
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Bacterial Blight (Angular Leaf Spot / Blackarm)</h2>
+            <p style="font-style: italic; color: var(--primary); margin-bottom: 1rem; font-size: 0.95rem;">
+              Causal Organism: Xanthomonas citri pv. malvacearum
+            </p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+              Bacterial blight is one of the most destructive diseases of cotton worldwide. It begins as small water-soaked specks on leaves that turn angular because their outward growth is physically blocked by the leaf veins.
+            </p>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; background:#fbfdfb; border:1px solid var(--border-light); padding:1rem; border-radius:var(--radius-md);">
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Key Symptoms:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Angular water-soaked spots bounded by veins</li>
+                  <li>Vein blight &amp; black petiole lesions (Blackarm)</li>
+                  <li>Premature yellowing and leaf fall</li>
+                </ul>
+              </div>
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Favorable Weather:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Warm temperatures (30°C to 35°C)</li>
+                  <li>High humidity (&gt; 80%) after heavy rain</li>
+                  <li>Wind-driven rain splash spreading bacteria</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="disease-treatment-box">
+              <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.25rem;">Prevention &amp; Treatment Summary:</strong>
+              <div><strong>Prevention:</strong> Sow certified acid-delinted, blight-tolerant seeds and avoid moving machinery through wet fields.</div>
+              <div><strong>Treatment:</strong> Foliar spray of Copper Oxychloride 50% WP (2.5–3.0 g/L) mixed with Streptocycline (0.1 g/L); repeat after 12–15 days if wet weather persists.</div>
+            </div>
+
+            <div style="margin-top:auto; display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <a href="detect.html" class="btn btn-primary btn-sm">
+                📸 Diagnose Leaf Now →
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Disease 2: Cotton Leaf Curl Virus -->
+        <article class="disease-full-card disease-card-item" data-type="viral" id="curl-virus">
+          <img src="assets/images/curl-virus.svg" alt="Cotton Leaf Curl Virus leaf symptoms" class="disease-full-img">
+          <div class="disease-full-body">
+            <div class="flex-between mb-1">
+              <div>
+                <span class="badge badge-warning">Viral Disease</span>
+                <span class="badge badge-info" style="margin-left:0.5rem;">Insect Vector: Whitefly</span>
+              </div>
+              <small style="color:var(--text-light); font-weight:600;">Class #2</small>
+            </div>
+
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Cotton Leaf Curl Virus (CLCuV)</h2>
+            <p style="font-style: italic; color: var(--primary); margin-bottom: 1rem; font-size: 0.95rem;">
+              Causal Agent: Cotton Leaf Curl Multan Virus (Begomovirus transmitted by Whitefly)
+            </p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+              A devastating viral epidemic in north-western cotton belts. It causes upward curling of leaves, thickened green veins on the underside, and leaf-like outgrowths called enations that severely stunt the plant.
+            </p>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; background:#fbfdfb; border:1px solid var(--border-light); padding:1rem; border-radius:var(--radius-md);">
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Key Symptoms:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Upward curling of leaf margins (cup shape)</li>
+                  <li>Vein thickening and enations on leaf underside</li>
+                  <li>Severe stunting and reduced boll size</li>
+                </ul>
+              </div>
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Primary Cause:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Whitefly (Bemisia tabaci) feeding on sap</li>
+                  <li>Dry spells favoring rapid insect multiplication</li>
+                  <li>Presence of infected weed hosts nearby</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="disease-treatment-box">
+              <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.25rem;">Prevention &amp; Treatment Summary:</strong>
+              <div><strong>Prevention:</strong> Plant certified CLCuV-resistant hybrids, eliminate nearby weed hosts, and rogue early infected plants.</div>
+              <div><strong>Treatment:</strong> Control the whitefly vector with systemic insecticides such as Diafenthiuron 50% WP (1.2 g/L) or Pyriproxyfen 10% EC (2 mL/L) targeting leaf undersides.</div>
+            </div>
+
+            <div style="margin-top:auto; display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <a href="detect.html" class="btn btn-primary btn-sm">
+                📸 Diagnose Leaf Now →
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Disease 3: Target Spot -->
+        <article class="disease-full-card disease-card-item" data-type="fungal" id="target-spot">
+          <img src="assets/images/target-spot.svg" alt="Target Spot Alternaria concentric rings" class="disease-full-img">
+          <div class="disease-full-body">
+            <div class="flex-between mb-1">
+              <div>
+                <span class="badge badge-warning">Fungal Disease</span>
+                <span class="badge badge-healthy" style="margin-left:0.5rem;">Canopy Defoliator</span>
+              </div>
+              <small style="color:var(--text-light); font-weight:600;">Class #3</small>
+            </div>
+
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Target Spot &amp; Alternaria Leaf Spot</h2>
+            <p style="font-style: italic; color: var(--primary); margin-bottom: 1rem; font-size: 0.95rem;">
+              Causal Fungus: Corynespora cassiicola &amp; Alternaria macrospora
+            </p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+              Target spot is easily recognized by circular brown lesions containing concentric rings that look like a dartboard or target. It rapidly strikes the lower leaf canopy under humid conditions, causing leaves to drop prematurely.
+            </p>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; background:#fbfdfb; border:1px solid var(--border-light); padding:1rem; border-radius:var(--radius-md);">
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Key Symptoms:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Target-like concentric rings on circular spots</li>
+                  <li>Center of older spots may tear out (shot hole)</li>
+                  <li>Lower canopy sheds leaves early</li>
+                </ul>
+              </div>
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Favorable Weather:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>High humidity (&gt; 90%) trapped in dense canopies</li>
+                  <li>Moderate temperatures (24°C to 30°C)</li>
+                  <li>Over-application of nitrogen fertilizer</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="disease-treatment-box">
+              <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.25rem;">Prevention &amp; Treatment Summary:</strong>
+              <div><strong>Prevention:</strong> Optimize row spacing for canopy airflow, avoid excess nitrogen, and maintain balanced potash nutrition.</div>
+              <div><strong>Treatment:</strong> Apply timely foliar sprays of Azoxystrobin 18.2% + Difenoconazole 11.4% SC (1.0 mL/L) or Pyraclostrobin 20% WG (1.0 g/L) at early onset.</div>
+            </div>
+
+            <div style="margin-top:auto; display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <a href="detect.html" class="btn btn-primary btn-sm">
+                📸 Diagnose Leaf Now →
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Disease 4: Fusarium Wilt -->
+        <article class="disease-full-card disease-card-item" data-type="fungal" id="fusarium-wilt">
+          <img src="assets/images/fusarium-wilt.svg" alt="Fusarium Wilt cotton leaf yellowing" class="disease-full-img">
+          <div class="disease-full-body">
+            <div class="flex-between mb-1">
+              <div>
+                <span class="badge badge-danger">Fungal (Soil-Borne)</span>
+                <span class="badge badge-warning" style="margin-left:0.5rem;">Vascular Wilt</span>
+              </div>
+              <small style="color:var(--text-light); font-weight:600;">Class #4</small>
+            </div>
+
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Fusarium Wilt</h2>
+            <p style="font-style: italic; color: var(--primary); margin-bottom: 1rem; font-size: 0.95rem;">
+              Causal Fungus: Fusarium oxysporum f. sp. vasinfectum
+            </p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+              A soil-borne pathogen that invades cotton roots and clogs the internal water-conducting xylem tubes. Foliage exhibits marginal yellow chlorosis, wilts during the heat of the day, and eventually turns brown and desiccated.
+            </p>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; background:#fbfdfb; border:1px solid var(--border-light); padding:1rem; border-radius:var(--radius-md);">
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Key Symptoms:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Yellow chlorosis starting along leaf margins</li>
+                  <li>Loss of turgor pressure and plant droop</li>
+                  <li>Brown ring inside stems when cut horizontally</li>
+                </ul>
+              </div>
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Prevention Key:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Soil enrichment with Trichoderma viride</li>
+                  <li>Crop rotation with non-host cereals</li>
+                  <li>Controlling root-knot nematodes</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="disease-treatment-box">
+              <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.25rem;">Prevention &amp; Treatment Summary:</strong>
+              <div><strong>Prevention:</strong> Practice deep summer solarization, enrich soil with <em>Trichoderma viride</em>, rotate 3 years with non-host cereals, and plant wilt-resistant cultivars.</div>
+              <div><strong>Treatment:</strong> Soil drench around plant base with Carbendazim 50% WP (1.5 g/L) or Copper Oxychloride (3 g/L); treat seed with Carboxin + Thiram (3 g/kg).</div>
+            </div>
+
+            <div style="margin-top:auto; display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <a href="detect.html" class="btn btn-primary btn-sm">
+                📸 Diagnose Leaf Now →
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Disease 5: Areolate Mildew -->
+        <article class="disease-full-card disease-card-item" data-type="fungal" id="areolate-mildew">
+          <img src="assets/sample_leaves/areolate_mildew.jpg" alt="Areolate Mildew Ramularia on Cotton Leaf" class="disease-full-img">
+          <div class="disease-full-body">
+            <div class="flex-between mb-1">
+              <div>
+                <span class="badge badge-warning">Fungal Disease</span>
+                <span class="badge badge-danger" style="margin-left:0.5rem;">Grey Mildew (Dahiya)</span>
+              </div>
+              <small style="color:var(--text-light); font-weight:600;">Class #5</small>
+            </div>
+
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Areolate Mildew (Grey Mildew / Ramularia Leaf Spot)</h2>
+            <p style="font-style: italic; color: var(--primary); margin-bottom: 1rem; font-size: 0.95rem;">
+              Causal Fungus: Ramularia areola (Teleomorph: Mycosphaerella areola)
+            </p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+              Areolate Mildew is a destructive foliar disease causing angular, pale-translucent spots bounded sharply by leaf veinlets, accompanied by frosty white powdery fungal sporulation on the lower leaf surface. Heavy infection leads to rapid canopy defoliation.
+            </p>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; background:#fbfdfb; border:1px solid var(--border-light); padding:1rem; border-radius:var(--radius-md);">
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Key Symptoms:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Polygonal chlorotic spots restricted by veinlets</li>
+                  <li>White frosty powdery fungal growth on underside</li>
+                  <li>Premature drying and lower canopy defoliation</li>
+                </ul>
+              </div>
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Favorable Weather:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>High relative humidity (&gt; 85%)</li>
+                  <li>Cooler nighttime temperatures (20°C to 25°C)</li>
+                  <li>Dense canopy shade and intermittent rainfall</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="disease-treatment-box">
+              <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.25rem;">Prevention &amp; Treatment Summary:</strong>
+              <div><strong>Prevention:</strong> Maintain proper row spacing for airflow, avoid excessive nitrogen, and destroy infected residues after harvest.</div>
+              <div><strong>Treatment:</strong> Foliar spray of Wettable Sulfur 80% WP (3 g/L) or Carbendazim 50% WP (1 g/L); alternate with Azoxystrobin 23% SC (1 mL/L) under high disease pressure.</div>
+            </div>
+
+            <div style="margin-top:auto; display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <a href="detect.html" class="btn btn-primary btn-sm">
+                📸 Diagnose Leaf Now →
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Disease 6: Brown Spot -->
+        <article class="disease-full-card disease-card-item" data-type="fungal" id="brown-spot">
+          <img src="assets/sample_leaves/brown_spot.jpg" alt="Brown Spot Cercospora Alternaria on Cotton Leaf" class="disease-full-img">
+          <div class="disease-full-body">
+            <div class="flex-between mb-1">
+              <div>
+                <span class="badge badge-warning">Fungal Disease</span>
+                <span class="badge badge-info" style="margin-left:0.5rem;">Cercospora / Alternaria Complex</span>
+              </div>
+              <small style="color:var(--text-light); font-weight:600;">Class #6</small>
+            </div>
+
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Brown Spot (Cercospora &amp; Alternaria Leaf Spot)</h2>
+            <p style="font-style: italic; color: var(--primary); margin-bottom: 1rem; font-size: 0.95rem;">
+              Causal Fungus: Cercospora gossypina / Alternaria alternata
+            </p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+              Brown leaf spot produces circular to irregular reddish-brown necrotic lesions with greyish-white centres and distinct chlorotic margins. Frequently linked to heavy fruit load, potassium stress, and intermittent wet-dry cycles.
+            </p>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; background:#fbfdfb; border:1px solid var(--border-light); padding:1rem; border-radius:var(--radius-md);">
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Key Symptoms:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Circular brown spots with darker purplish margins</li>
+                  <li>Shot-hole effect when necrotic centers drop out</li>
+                  <li>Premature leaf drop during peak boll development</li>
+                </ul>
+              </div>
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Favorable Weather &amp; Stress:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Frequent dew cycles and intermittent rain (25°C–30°C)</li>
+                  <li>Potassium deficiency under high boll sink demand</li>
+                  <li>Plant senescence during late reproductive stages</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="disease-treatment-box">
+              <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.25rem;">Prevention &amp; Treatment Summary:</strong>
+              <div><strong>Prevention:</strong> Correct underlying potassium deficiency with muriate of potash and avoid moisture stress during peak boll development.</div>
+              <div><strong>Treatment:</strong> Spray Mancozeb 75% WP (2.5 g/L) or Propiconazole 25% EC (1 mL/L) alongside foliar Potassium Nitrate (13:0:45 at 10 g/L).</div>
+            </div>
+
+            <div style="margin-top:auto; display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <a href="detect.html" class="btn btn-primary btn-sm">
+                📸 Diagnose Leaf Now →
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Disease 7: Verticillium Wilt -->
+        <article class="disease-full-card disease-card-item" data-type="fungal" id="verticillium-wilt">
+          <img src="assets/sample_leaves/verticillium_wilt.jpg" alt="Verticillium Wilt Tiger-Stripe symptoms on Cotton Leaf" class="disease-full-img">
+          <div class="disease-full-body">
+            <div class="flex-between mb-1">
+              <div>
+                <span class="badge badge-danger">Fungal (Soil-Borne)</span>
+                <span class="badge badge-warning" style="margin-left:0.5rem;">Tiger-Stripe Necrosis</span>
+              </div>
+              <small style="color:var(--text-light); font-weight:600;">Class #7</small>
+            </div>
+
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Verticillium Wilt</h2>
+            <p style="font-style: italic; color: var(--primary); margin-bottom: 1rem; font-size: 0.95rem;">
+              Causal Fungus: Verticillium dahliae Kleb.
+            </p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+              A persistent soil-borne fungal vascular wilt pathogen producing long-lived microsclerotia. Causes classic interveinal chlorosis resembling tiger-stripe patterns, vascular stem browning, defoliation, and severe yield reduction in irrigated cotton.
+            </p>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; background:#fbfdfb; border:1px solid var(--border-light); padding:1rem; border-radius:var(--radius-md);">
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Key Symptoms:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Interveinal yellowing giving a "tiger-stripe" pattern</li>
+                  <li>Dark brown to black vascular ring inside split stems</li>
+                  <li>Unilateral leaf wilting and shedding of top squares</li>
+                </ul>
+              </div>
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Favorable Weather &amp; Soil:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Moderate soil temperatures (20°C to 28°C)</li>
+                  <li>Cool weather followed by irrigation or heavy rains</li>
+                  <li>Microsclerotia persisting in alkaline or clay soils</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="disease-treatment-box">
+              <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.25rem;">Prevention &amp; Treatment Summary:</strong>
+              <div><strong>Prevention:</strong> Use long rotations with non-host cereals or flooded paddy, soil solarization, brassica green manure biofumigation, and tolerant varieties.</div>
+              <div><strong>Treatment:</strong> No curative foliar spray exists once established in xylem; use preventive seed dressing (Carboxin + Thiram 3 g/kg) and soil enrichment with <em>Trichoderma viride</em>.</div>
+            </div>
+
+            <div style="margin-top:auto; display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <a href="detect.html" class="btn btn-primary btn-sm">
+                📸 Diagnose Leaf Now →
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Category 5: Healthy Cotton Leaf -->
+        <article class="disease-full-card disease-card-item" data-type="healthy" id="healthy-leaf">
+          <img src="assets/images/healthy-leaf.svg" alt="Healthy Cotton Leaf blade" class="disease-full-img">
+          <div class="disease-full-body">
+            <div class="flex-between mb-1">
+              <div>
+                <span class="badge badge-healthy">Disease Free</span>
+                <span class="badge badge-primary" style="margin-left:0.5rem;">Benchmark Control</span>
+              </div>
+              <small style="color:var(--text-light); font-weight:600;">Control</small>
+            </div>
+
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Healthy Cotton Leaf (Vigorous Crop)</h2>
+            <p style="font-style: italic; color: var(--color-healthy); margin-bottom: 1rem; font-size: 0.95rem;">
+              Status: Normal Chlorophyll Distribution &amp; Uninfected Vascular Tissues
+            </p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+              Healthy cotton leaves have uniform dark green coloration, clear vein branching, flexible lobed margins, and no visible lesions or insect vector presence. Regular scouting keeps them in this state throughout the boll formation phase.
+            </p>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; background:#fbfdfb; border:1px solid var(--border-light); padding:1rem; border-radius:var(--radius-md);">
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Normal Characteristics:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Flat, flexible 3 to 5 lobed blade</li>
+                  <li>Light green prominent veins on underside</li>
+                  <li>No necrotic lesions or yellow halos</li>
+                </ul>
+              </div>
+              <div>
+                <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.35rem;">Recommended Maintenance:</strong>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; line-height:1.4;">
+                  <li>Foliar spray of 1% 19-19-19 water-soluble NPK</li>
+                  <li>Micronutrient spray (Zinc + Magnesium)</li>
+                  <li>Weekly scouting for whitefly or aphid clusters</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="disease-treatment-box">
+              <strong style="display:block; font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.25rem;">Prevention &amp; Maintenance Summary:</strong>
+              <div><strong>Prevention:</strong> Follow weekly IPM scouting schedules and balanced soil-test based fertilization.</div>
+              <div><strong>Care:</strong> No chemical fungicides or bactericides needed; maintain routine foliar nutrition with 19:19:19 (10 g/L) and micronutrients (Zinc, Boron).</div>
+            </div>
+
+            <div style="margin-top:auto; display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <a href="detect.html" class="btn btn-primary btn-sm">
+                📸 Diagnose Leaf Now →
+              </a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </main>
+
+  <footer style="border-top:1px solid var(--border-light); background:#ffffff; padding:1.5rem 0; text-align:center; color:var(--text-muted); font-size:0.88rem;">
+    <div class="container">
+      Cotton Leaf Disease Detection System &bull; Public Diseases Library
+    </div>
+  </footer>
+
+  <script>
+    function filterDiseases(category, btnEl) {
+      document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
+      if (btnEl) {
+        btnEl.classList.add('active');
+      }
+
+      const cards = document.querySelectorAll('.disease-card-item');
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.type === category) {
+          card.style.display = 'grid';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

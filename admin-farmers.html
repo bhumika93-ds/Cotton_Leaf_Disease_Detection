@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Registered Farmers | Cotton AI Admin</title>
+  <meta name="description" content="Manage registered cotton farmers, acreage, verification status, and crop health scans.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .admin-sidebar {
+      background: #0f2c1f;
+      border-right: 1px solid rgba(82, 183, 136, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout" style="visibility: hidden;">
+    <!-- Admin Sidebar -->
+    <aside class="app-sidebar admin-sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-header" style="border-bottom:1px solid rgba(255,255,255,0.15);">
+        <a href="admin-dashboard.html" class="sidebar-brand">
+          <span style="font-size: 1.5rem;">⚙️</span>
+          <span>Admin Portal</span>
+        </a>
+      </div>
+
+      <div class="sidebar-user" style="background:rgba(0,0,0,0.25);">
+        <div class="sidebar-avatar" id="admin-sidebar-avatar" style="background:#52b788; color:#0f2c1f; font-weight:800;">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="admin-sidebar-name">Verifying...</div>
+          <div class="sidebar-user-role" id="admin-sidebar-role" style="color:#74c69d;">Administrator</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-heading">Management</li>
+        <li>
+          <a href="admin-dashboard.html" class="sidebar-link">
+            <span>📊</span> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="admin-farmers.html" class="sidebar-link active">
+            <span>👨‍🌾</span> All Farmers
+          </a>
+        </li>
+        <li>
+          <a href="admin-records.html" class="sidebar-link">
+            <span>📁</span> Detection Records
+          </a>
+        </li>
+
+        <li class="sidebar-heading">Farmer View</li>
+        <li>
+          <a href="dashboard.html" class="sidebar-link">
+            <span>🌾</span> Switch to Farmer Mode
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-block btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.3);" onclick="logoutAdmin('admin-login.html')">
+          <span>🚪</span> Logout Admin
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <button type="button" class="btn btn-light btn-sm" id="sidebar-toggle" style="display:none;" aria-label="Toggle Sidebar">
+            ☰
+          </button>
+          <h2 style="font-size:1.25rem; margin:0;">All Registered Farmers</h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <a href="admin-records.html" class="btn btn-outline btn-sm">
+            View Scan Logs
+          </a>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <div class="mb-3">
+          <h1 style="font-size: 1.85rem; margin-bottom: 0.25rem;">Farmer Registry Directory</h1>
+          <p style="color:var(--text-muted);">
+            Manage cotton farmers enrolled in the disease monitoring program across major agricultural clusters.
+          </p>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="card mb-3" style="padding: 1rem 1.5rem;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+            <input 
+              type="text" 
+              id="search-farmer-input" 
+              class="form-control" 
+              placeholder="Search by farmer name, district or phone..." 
+              style="max-width: 340px;"
+            >
+
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <select id="filter-farmer-state" class="form-control" style="max-width:200px;">
+                <option value="all">All States</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Haryana">Haryana</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Karnataka">Karnataka</option>
+              </select>
+
+              <select id="filter-farmer-status" class="form-control" style="max-width:160px;">
+                <option value="all">All Status</option>
+                <option value="Verified">Verified</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Farmers Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" id="farmer-count-title">Registered Farmers (6 Total)</h3>
+            <span class="badge badge-healthy">SQLite Ready</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Farmer ID</th>
+                  <th>Full Name</th>
+                  <th>Contact</th>
+                  <th>Location</th>
+                  <th>Farm Size</th>
+                  <th>Cotton Variety</th>
+                  <th>Scans</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-farmers-tbody">
+                <!-- Injected via script from localStorage -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Farmer Details Modal -->
+  <div class="modal-overlay" id="farmer-detail-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-farmer-title">Farmer Profile Details</h3>
+        <button type="button" class="modal-close" onclick="closeFarmerModal()">×</button>
+      </div>
+      <div class="modal-body" id="modal-farmer-body">
+        <!-- Injected via JS -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light btn-sm" onclick="closeFarmerModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initAdminFarmers();
+    });
+  </script>
+</body>
+</html>

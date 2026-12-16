@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Central Detection Records | Cotton AI Admin</title>
+  <meta name="description" content="Central database of all cotton leaf disease detections, model inferences, and confidence logs across all farmers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .admin-sidebar {
+      background: #0f2c1f;
+      border-right: 1px solid rgba(82, 183, 136, 0.2);
+    }
+    .thumb-small {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border-medium);
+      background: #f1f6f2;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout" style="visibility: hidden;">
+    <!-- Admin Sidebar -->
+    <aside class="app-sidebar admin-sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-header" style="border-bottom:1px solid rgba(255,255,255,0.15);">
+        <a href="admin-dashboard.html" class="sidebar-brand">
+          <span style="font-size: 1.5rem;">⚙️</span>
+          <span>Admin Portal</span>
+        </a>
+      </div>
+
+      <div class="sidebar-user" style="background:rgba(0,0,0,0.25);">
+        <div class="sidebar-avatar" id="admin-sidebar-avatar" style="background:#52b788; color:#0f2c1f; font-weight:800;">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="admin-sidebar-name">Verifying...</div>
+          <div class="sidebar-user-role" id="admin-sidebar-role" style="color:#74c69d;">Administrator</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-heading">Management</li>
+        <li>
+          <a href="admin-dashboard.html" class="sidebar-link">
+            <span>📊</span> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="admin-farmers.html" class="sidebar-link">
+            <span>👨‍🌾</span> All Farmers
+          </a>
+        </li>
+        <li>
+          <a href="admin-records.html" class="sidebar-link active">
+            <span>📁</span> Detection Records
+          </a>
+        </li>
+
+        <li class="sidebar-heading">Farmer View</li>
+        <li>
+          <a href="dashboard.html" class="sidebar-link">
+            <span>🌾</span> Switch to Farmer Mode
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-block btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.3);" onclick="logoutAdmin('admin-login.html')">
+          <span>🚪</span> Logout Admin
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <button type="button" class="btn btn-light btn-sm" id="sidebar-toggle" style="display:none;" aria-label="Toggle Sidebar">
+            ☰
+          </button>
+          <h2 style="font-size:1.25rem; margin:0;">Global Detection Records</h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportAdminCSV()">
+            📥 Export All Logs (CSV)
+          </button>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <div class="mb-3">
+          <h1 style="font-size: 1.85rem; margin-bottom: 0.25rem;">Central Detection Repository</h1>
+          <p style="color:var(--text-muted);">
+            Full audit trail of all leaf disease evaluations performed by the deep learning model across all active users.
+          </p>
+        </div>
+
+        <!-- Filter Controls Bar -->
+        <div class="card mb-3" style="padding:1rem 1.5rem;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+            <input 
+              type="text" 
+              id="admin-records-search" 
+              class="form-control" 
+              placeholder="Search by Scan ID, Farmer, or Location..." 
+              style="max-width:320px;"
+            >
+
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+              <select id="admin-filter-disease" class="form-control" style="max-width:200px;">
+                <option value="all">All Disease Classes</option>
+                <option value="areolate_mildew">Areolate Mildew</option>
+                <option value="bacterial_blight">Bacterial Blight</option>
+                <option value="brown_spot">Brown Spot</option>
+                <option value="curl_virus">Curl Virus</option>
+                <option value="fusarium_wilt">Fusarium Wilt</option>
+                <option value="healthy">Healthy Leaf</option>
+                <option value="target_spot">Target Spot</option>
+                <option value="verticillium_wilt">Verticillium Wilt</option>
+              </select>
+
+              <select id="admin-filter-confidence" class="form-control" style="max-width:180px;">
+                <option value="all">All Confidence</option>
+                <option value="high">&gt; 95% High Match</option>
+                <option value="medium">90% - 95%</option>
+                <option value="low">&lt; 90%</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Records Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" id="records-total-title">All Detection Logs</h3>
+            <span class="badge badge-primary">Central Log</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Scan ID</th>
+                  <th>Image</th>
+                  <th>Farmer</th>
+                  <th>Location</th>
+                  <th>Disease Diagnosis</th>
+                  <th>Confidence</th>
+                  <th>Severity</th>
+                  <th>Date &amp; Time</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-records-tbody">
+                <!-- Injected via script from localStorage -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initAdminRecords();
+    });
+  </script>
+</body>
+</html>

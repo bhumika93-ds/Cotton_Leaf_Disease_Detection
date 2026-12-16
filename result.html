@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction Result | Cotton Leaf Disease Diagnosis</title>
+  <meta name="description" content="AI diagnosis results for cotton leaf disease with confidence score, severity analysis, Grad-CAM heatmap, and recommended spray treatments.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .result-hero-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 2rem;
+    }
+    .result-badge-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+    .confidence-meter-box {
+      text-align: right;
+      min-width: 170px;
+    }
+    .confidence-percent {
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    /* Comparison Viewer (Original vs Grad-CAM Heatmap vs Overlay) */
+    .visual-comparison-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .visual-pane {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .visual-pane-header {
+      padding: 0.75rem 1rem;
+      background: #f8faf8;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .visual-pane-img {
+      width: 100%;
+      height: 280px;
+      object-fit: contain;
+      display: block;
+      background: #ffffff;
+      flex-grow: 1;
+    }
+    .visual-pane-caption {
+      padding: 0.55rem 0.85rem;
+      background: #fafafa;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Severity Meter Bar */
+    .severity-bar-wrap {
+      margin-top: 0.75rem;
+      background: #e2ece5;
+      height: 10px;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+    .severity-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.8s ease;
+    }
+
+    /* Treatment List */
+    .treatment-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      background: #fafdfa;
+      border: 1px solid var(--border-light);
+      margin-bottom: 0.75rem;
+      font-size: 0.92rem;
+    }
+    .treatment-item strong {
+      color: var(--primary-dark);
+    }
+
+    @media (max-width: 992px) {
+      .result-hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .result-badge-icon {
+        margin: 0 auto;
+      }
+      .confidence-meter-box {
+        text-align: center;
+      }
+      .visual-comparison-box {
+        grid-template-columns: 1fr;
+      }
+      .fert-grid-2col {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Farmer Sidebar -->
+    <aside class="app-sidebar" aria-label="Farmer Navigation">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <span style="font-size: 1.5rem;">🌱</span>
+          <span>Cotton AI</span>
+        </a>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="user-avatar-initial">F</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-display-name">Farmer Member</div>
+          <div class="sidebar-user-role">Cotton Farmer</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-heading">Main Menu</li>
+        <li>
+          <a href="dashboard.html" class="sidebar-link">
+            <span>📊</span> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="detect.html" class="sidebar-link active">
+            <span>📸</span> Detect Disease
+          </a>
+        </li>
+        <li>
+          <a href="history.html" class="sidebar-link">
+            <span>🕒</span> Prediction History
+          </a>
+        </li>
+        <li>
+          <a href="treatments.html" class="sidebar-link">
+            <span>💊</span> Treatments Guide
+          </a>
+        </li>
+
+        <li class="sidebar-heading">Account</li>
+        <li>
+          <a href="profile.html" class="sidebar-link">
+            <span>👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-block btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.3);" onclick="logoutUser()">
+          <span>🚪</span> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <button type="button" class="btn btn-light btn-sm" id="sidebar-toggle" style="display:none;" aria-label="Toggle Sidebar">
+            ☰
+          </button>
+          <h2 style="font-size:1.25rem; margin:0;">Diagnosis &amp; Treatment Report</h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <a href="detect.html" class="btn btn-outline btn-sm">
+            <span>📸</span> Scan Another Leaf
+          </a>
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+            <span>🖨️</span> Print Report
+          </button>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumbs & Scan Meta -->
+        <div class="flex-between mb-2" style="font-size: 0.88rem; color: var(--text-muted);">
+          <div>
+            <a href="dashboard.html">Dashboard</a> &gt; <a href="detect.html">Detect</a> &gt; <span style="color:var(--primary-dark); font-weight:600;">Diagnosis Result</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:1.25rem;">
+            <span id="report-farmer-name" style="font-weight: 600; color: var(--primary-dark);">👨‍🌾 Farmer: Loading...</span>
+            <div id="scan-id-tag" style="font-weight: 600; color: var(--primary);">
+              Scan ID: #SCAN-1092
+            </div>
+          </div>
+        </div>
+
+        <!-- Low Confidence / Unknown Class Warning Banner (Dynamic) -->
+        <div id="confidence-warning-banner" class="alert alert-warning mb-3" style="display:none; border-left: 5px solid #d97706; background: #fffbeb; color: #92400e; padding: 1.1rem 1.35rem; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;">
+          <div style="display:flex; align-items:flex-start; gap:0.85rem;">
+            <span style="font-size:1.6rem; line-height:1; flex-shrink:0;">⚠️</span>
+            <div>
+              <div style="font-weight:700; font-size:1.05rem; margin-bottom:0.35rem;" id="warning-banner-title">Low Confidence Warning / Advisory Mode</div>
+              <div style="font-size:0.92rem; line-height:1.45;" id="warning-banner-desc">The AI model's confidence for this classification is below the reliability threshold (60.0%). Please inspect the leaf visually, upload a well-lit photo focused on the leaf lesion, or consult a local Krishi Vigyan Kendra (KVK) agricultural extension officer.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Overview Hero Card -->
+        <div class="result-hero-card">
+          <div class="result-badge-icon" id="diagnosis-icon-wrap" style="background:var(--color-danger-bg); color:var(--color-danger);">
+            🔬
+          </div>
+
+          <div>
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+              <h1 style="font-size: 1.85rem; margin:0;" id="disease-name-title">Bacterial Blight</h1>
+              <span class="badge badge-danger" id="disease-type-badge">Bacterial Disease</span>
+            </div>
+            <p style="font-style: italic; color: var(--text-muted); margin-bottom: 0.5rem;" id="pathogen-name">
+              Pathogen: Xanthomonas citri pv. malvacearum
+            </p>
+            <p style="font-size: 0.95rem; margin:0;" id="short-summary">
+              Angular water-soaked lesions bounded by veins, with characteristic necrotic leaf browning.
+            </p>
+
+            <!-- Severity Meter -->
+            <div style="margin-top: 1rem; max-width: 380px;">
+              <div class="flex-between" style="font-size:0.85rem; font-weight:600;">
+                <span style="color:var(--text-muted);">Infection Severity</span>
+                <span id="severity-label" style="color:var(--color-danger);">Severe (85%)</span>
+              </div>
+              <div class="severity-bar-wrap">
+                <div id="severity-bar-fill" class="severity-bar-fill" style="width: 85%; background: var(--color-danger);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="confidence-meter-box">
+            <div style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+              AI Model Confidence
+            </div>
+            <div class="confidence-percent" id="confidence-val">
+              96.4%
+            </div>
+            <div id="confidence-reliability-tag" style="font-size: 0.8rem; color: var(--color-healthy); font-weight: 600;">
+              High Reliability Match
+            </div>
+          </div>
+        </div>
+
+        <!-- Explainable AI (Grad-CAM) Visual Comparison Section -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🔍 Explainable AI: CNN Grad-CAM Activation</h3>
+              <p class="card-subtitle">Understand where the deep learning model localized disease symptoms</p>
+            </div>
+            <span class="badge badge-primary">Model Interpretability</span>
+          </div>
+
+          <div class="card-body">
+            <div class="visual-comparison-box">
+              <!-- Pane 1: Original Uploaded Cotton Leaf Image -->
+              <div class="visual-pane">
+                <div class="visual-pane-header">
+                  <span>📷 Original Cotton Leaf Photo</span>
+                  <small style="color:var(--text-muted);">224×224 RGB</small>
+                </div>
+                <img id="leaf-original-view" src="assets/images/bacterial-blight.svg" alt="Original cotton leaf photo" class="visual-pane-img">
+                <div class="visual-pane-caption">
+                  Original uploaded cotton leaf specimen
+                </div>
+              </div>
+
+              <!-- Pane 2: Grad-CAM Heatmap -->
+              <div class="visual-pane">
+                <div class="visual-pane-header">
+                  <span style="color:#0284c7;">🔥 Grad-CAM Heatmap</span>
+                  <small style="color:#0284c7; font-weight:600;">Neural Attention</small>
+                </div>
+                <img id="leaf-heatmap-view" src="assets/images/gradcam-sample.svg" alt="Grad-CAM activation heatmap" class="visual-pane-img">
+                <div class="visual-pane-caption">
+                  Raw activation map (Blue/Teal = Low, Red = Peak Attention)
+                </div>
+              </div>
+
+              <!-- Pane 3: Grad-CAM Overlay on Original Image -->
+              <div class="visual-pane">
+                <div class="visual-pane-header">
+                  <span style="color:#d97706;">🔍 Grad-CAM Overlay</span>
+                  <small style="color:var(--color-danger); font-weight:600;">Superimposed</small>
+                </div>
+                <img id="leaf-gradcam-view" src="assets/images/gradcam-sample.svg" alt="Grad-CAM overlay on cotton leaf" class="visual-pane-img">
+                <div class="visual-pane-caption">
+                  Heatmap superimposed over leaf surface lesions
+                </div>
+              </div>
+            </div>
+
+            <!-- Grad-CAM Interpretation Explanation Note for Farmers -->
+            <div style="background:var(--primary-tint); border:1px solid #cce5d5; border-radius:var(--radius-md); padding:1rem; display:flex; align-items:flex-start; gap:0.85rem;">
+              <span style="font-size:1.5rem; flex-shrink:0;">💡</span>
+              <div style="font-size:0.92rem;">
+                <strong style="color:var(--primary-dark); display:block; margin-bottom:0.25rem;">Why This Matters to You:</strong>
+                <span id="gradcam-explanation-text">
+                  The red and yellow glowing areas on the right image show where our CNN detected disease lesions. Because the model focused on the actual leaf spots rather than the background or lighting glare, this confirms the diagnosis is genuine.
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== PART 2: Comprehensive Disease Agronomic Profile ==================== -->
+        <div class="card mb-4" id="disease-info-section">
+          <div class="card-header" style="background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%); color: #ffffff; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding:1.25rem 1.5rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; width:100%; flex-wrap:wrap; gap:0.5rem;">
+              <div>
+                <h3 class="card-title" style="color:#ffffff; font-size:1.25rem; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+                  <span>📖</span> Detailed Disease Information
+                </h3>
+                <p class="card-subtitle" style="color:#bfdbfe; margin:0; font-size:0.88rem;">
+                  Comprehensive botanical, epidemiological, and pathological profile for confirmed diagnosis
+                </p>
+              </div>
+              <span class="badge" style="background:rgba(255,255,255,0.22); color:#ffffff; font-weight:600; padding:0.4rem 0.8rem;" id="info-header-badge">
+                Disease Profile
+              </span>
+            </div>
+          </div>
+
+          <div class="card-body" style="padding:1.5rem;">
+            <!-- 1. Disease Name & 2. Description -->
+            <div style="background:#f0f7ff; border-left:4px solid #2563eb; padding:1rem 1.25rem; border-radius:var(--radius-sm); margin-bottom:1.5rem;">
+              <h4 style="color:#1e3a5f; margin:0 0 0.4rem 0; font-size:1.1rem;" id="info-disease-title">
+                Disease Name
+              </h4>
+              <p style="margin:0; font-size:0.93rem; color:#1e293b; line-height:1.6;" id="info-disease-desc">
+                Loading detailed disease description...
+              </p>
+            </div>
+
+            <!-- Two-Column Grid: Symptoms & Visible Signs -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.25rem; margin-bottom:1.5rem;" class="fert-grid-2col">
+              <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.25rem; box-shadow:var(--shadow-sm);">
+                <h4 style="color:#1e3a5f; font-size:0.98rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span>🔍</span> Symptoms
+                </h4>
+                <ul id="info-symptoms-list" style="margin:0; padding-left:1.2rem; font-size:0.88rem; color:var(--text-main); display:flex; flex-direction:column; gap:0.5rem; line-height:1.5;">
+                  <!-- Injected via script -->
+                </ul>
+              </div>
+
+              <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.25rem; box-shadow:var(--shadow-sm);">
+                <h4 style="color:#1e3a5f; font-size:0.98rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span>🍃</span> Visible Signs on Cotton Leaves
+                </h4>
+                <ul id="info-visible-signs-list" style="margin:0; padding-left:1.2rem; font-size:0.88rem; color:var(--text-main); display:flex; flex-direction:column; gap:0.5rem; line-height:1.5;">
+                  <!-- Injected via script -->
+                </ul>
+              </div>
+            </div>
+
+            <!-- Three-Column Grid: Causes, Spread, Environmental Conditions -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:1.25rem; margin-bottom:1.5rem;">
+              <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.1rem;">
+                <h5 style="color:#1e3a5f; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+                  <span>🔬</span> Causes of Disease
+                </h5>
+                <p style="margin:0; font-size:0.86rem; color:#334155; line-height:1.55;" id="info-causes">
+                  Loading...
+                </p>
+              </div>
+
+              <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.1rem;">
+                <h5 style="color:#1e3a5f; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+                  <span>💨</span> How the Disease Spreads
+                </h5>
+                <p style="margin:0; font-size:0.86rem; color:#334155; line-height:1.55;" id="info-how-spreads">
+                  Loading...
+                </p>
+              </div>
+
+              <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.1rem;">
+                <h5 style="color:#1e3a5f; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+                  <span>🌤️</span> Favorable Environmental Conditions
+                </h5>
+                <p style="margin:0; font-size:0.86rem; color:#334155; line-height:1.55;" id="info-favorable-conditions">
+                  Loading...
+                </p>
+              </div>
+            </div>
+
+            <!-- Crop & Yield Effect, Disease Management, Recommended Treatment -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.25rem; margin-bottom:1.5rem;" class="fert-grid-2col">
+              <div style="background:#fef2f2; border:1px solid #fee2e2; border-radius:var(--radius-md); padding:1.1rem;">
+                <h5 style="color:#991b1b; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+                  <span>📉</span> Effect on Cotton Crop and Yield
+                </h5>
+                <p style="margin:0; font-size:0.86rem; color:#7f1d1d; line-height:1.55;" id="info-crop-effect">
+                  Loading...
+                </p>
+              </div>
+
+              <div style="background:#f0fdf4; border:1px solid #dcfce7; border-radius:var(--radius-md); padding:1.1rem;">
+                <h5 style="color:#166534; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.5rem;">
+                  <span>📋</span> Overall Disease Management
+                </h5>
+                <p style="margin:0; font-size:0.86rem; color:#14532d; line-height:1.55;" id="info-disease-mgmt">
+                  Loading...
+                </p>
+              </div>
+            </div>
+
+            <div style="background:#fefce8; border:1px solid #fef08a; border-radius:var(--radius-md); padding:1rem 1.25rem; margin-bottom:1.5rem;">
+              <h5 style="color:#854d0e; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.4rem;">
+                <span>💡</span> Recommended Primary Treatment Strategy
+              </h5>
+              <p style="margin:0; font-size:0.88rem; color:#713f12; line-height:1.55;" id="info-rec-treatment">
+                Loading...
+              </p>
+            </div>
+
+            <!-- Prevention Methods & Precautions for Farmers -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.25rem;" class="fert-grid-2col">
+              <div style="background:#f8faf8; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.25rem;">
+                <h5 style="color:var(--primary-dark); font-size:0.92rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.6rem;">
+                  <span>🛡️</span> Prevention Methods
+                </h5>
+                <ul id="info-prevention-methods" style="margin:0; padding-left:1.2rem; font-size:0.86rem; color:var(--text-main); display:flex; flex-direction:column; gap:0.45rem; line-height:1.5;">
+                  <!-- Injected via script -->
+                </ul>
+              </div>
+
+              <div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:var(--radius-md); padding:1.25rem;">
+                <h5 style="color:#b45309; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.6rem;">
+                  <span>⚠️</span> Precautions for Farmers
+                </h5>
+                <ul id="info-farmer-precautions" style="margin:0; padding-left:1.2rem; font-size:0.86rem; color:#92400e; display:flex; flex-direction:column; gap:0.45rem; line-height:1.5;">
+                  <!-- Injected via script -->
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== PART 3: Disease Treatment & Prevention Guide ==================== -->
+        <div class="card mb-4" id="treatment-prevention-guide-section">
+          <div class="card-header" style="background: linear-gradient(135deg, #065f46 0%, #059669 100%); color: #ffffff; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding:1.25rem 1.5rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; width:100%; flex-wrap:wrap; gap:0.5rem;">
+              <div>
+                <h3 class="card-title" style="color:#ffffff; font-size:1.25rem; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+                  <span>💊</span> Disease Treatment &amp; Prevention Guide
+                </h3>
+                <p class="card-subtitle" style="color:#a7f3d0; margin:0; font-size:0.88rem;">
+                  Scientific cultural, biological, and chemical management protocols with safety guidelines
+                </p>
+              </div>
+              <span class="badge" style="background:rgba(255,255,255,0.22); color:#ffffff; font-weight:600; padding:0.4rem 0.8rem;">
+                Field Action Plan
+              </span>
+            </div>
+          </div>
+
+          <div class="card-body" style="padding:1.5rem;">
+            <!-- Immediate Actions Banner -->
+            <div style="background:#fef2f2; border-left:4px solid #ef4444; padding:1rem 1.25rem; border-radius:var(--radius-sm); margin-bottom:1.5rem;">
+              <strong style="color:#991b1b; display:flex; align-items:center; gap:0.4rem; font-size:1rem; margin-bottom:0.4rem;">
+                <span>🚨</span> Immediate Actions Required in the Field:
+              </strong>
+              <ul id="guide-immediate-actions" style="margin:0; padding-left:1.2rem; font-size:0.88rem; color:#7f1d1d; display:flex; flex-direction:column; gap:0.4rem; line-height:1.5;">
+                <!-- Injected via script -->
+              </ul>
+            </div>
+
+            <!-- Treatment Options Tabs -->
+            <div class="tabs-nav" style="margin-bottom:1.25rem;">
+              <button type="button" class="tab-btn active" onclick="switchTreatmentTab('chemical')">
+                🧪 Chemical Control Options (CIB&amp;RC Approved)
+              </button>
+              <button type="button" class="tab-btn" onclick="switchTreatmentTab('organic')">
+                🌿 Biological &amp; Bio-Control Methods
+              </button>
+              <button type="button" class="tab-btn" onclick="switchTreatmentTab('precautions')">
+                🌾 Cultural &amp; Agronomic Control Methods
+              </button>
+            </div>
+
+            <!-- Chemical Controls Tab -->
+            <div id="tab-chemical" class="tab-pane active">
+              <div id="chemical-list">
+                <!-- Injected via script -->
+              </div>
+              <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:var(--radius-sm); padding:0.85rem 1rem; margin-top:1rem; font-size:0.84rem; color:#92400e; line-height:1.5;">
+                ⚖️ <strong>CIB&amp;RC Compliance Notice:</strong> Use only registered and approved chemical products labeled for cotton in your state. Always follow label directions regarding dosage, water dilution volume, and target growth stages. Do not mix incompatible agrochemicals without testing jar compatibility.
+              </div>
+            </div>
+
+            <!-- Biological Controls Tab -->
+            <div id="tab-organic" class="tab-pane">
+              <div id="organic-list">
+                <!-- Injected via script -->
+              </div>
+            </div>
+
+            <!-- Cultural Practices Tab -->
+            <div id="tab-precautions" class="tab-pane">
+              <div id="precautions-list">
+                <!-- Injected via script -->
+              </div>
+            </div>
+
+            <!-- Application Timing & Method -->
+            <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:var(--radius-md); padding:1rem 1.25rem; margin-top:1.5rem; margin-bottom:1.25rem;">
+              <strong style="color:#166534; display:block; margin-bottom:0.35rem; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem;">
+                <span>⏰</span> Recommended Application Method &amp; Spray Timing:
+              </strong>
+              <p style="margin:0; font-size:0.88rem; color:#14532d; line-height:1.55;" id="guide-app-timing-method">
+                Spray during cool, calm morning hours (6:30-9:30 AM) or late afternoon. Direct nozzles toward the target canopy surface (under leaves for foliar fungi/bacteria, whole plant for sucking vectors).
+              </p>
+            </div>
+
+            <!-- Preventive Measures for Future Crops -->
+            <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1rem 1.25rem; margin-bottom:1.25rem;">
+              <strong style="color:#1e3a5f; display:block; margin-bottom:0.35rem; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem;">
+                <span>🌱</span> Preventive Measures for Future Crops:
+              </strong>
+              <ul id="guide-future-measures" style="margin:0; padding-left:1.2rem; font-size:0.86rem; color:#334155; display:flex; flex-direction:column; gap:0.4rem; line-height:1.5;">
+                <!-- Injected via script -->
+              </ul>
+            </div>
+
+            <!-- Safety Handling, PPE, PHI Cards -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1rem; margin-bottom:1.25rem;">
+              <div style="background:#fff7ed; border:1px solid #ffedd5; border-radius:var(--radius-md); padding:1rem;">
+                <strong style="color:#c2410c; display:flex; align-items:center; gap:0.35rem; font-size:0.88rem; margin-bottom:0.35rem;">
+                  <span>🦺</span> Personal Protective Equipment (PPE)
+                </strong>
+                <p style="margin:0; font-size:0.84rem; color:#9a3412; line-height:1.5;" id="guide-ppe">
+                  Chemical-resistant nitrile gloves, safety goggles/face shield, organic vapor respirator mask, long-sleeve cotton clothing, and rubber boots.
+                </p>
+              </div>
+
+              <div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:var(--radius-md); padding:1rem;">
+                <strong style="color:#b45309; display:flex; align-items:center; gap:0.35rem; font-size:0.88rem; margin-bottom:0.35rem;">
+                  <span>⚠️</span> Chemical Handling Precautions
+                </strong>
+                <p style="margin:0; font-size:0.84rem; color:#92400e; line-height:1.5;" id="guide-chemical-precautions">
+                  Never eat, drink, or smoke while handling agrochemicals. Wash spray equipment away from domestic water channels and dispose of containers responsibly.
+                </p>
+              </div>
+
+              <div style="background:#f5f3ff; border:1px solid #ede9fe; border-radius:var(--radius-md); padding:1rem;">
+                <strong style="color:#6d28d9; display:flex; align-items:center; gap:0.35rem; font-size:0.88rem; margin-bottom:0.35rem;">
+                  <span>⏳</span> Pre-Harvest Interval (PHI)
+                </strong>
+                <p style="margin:0; font-size:0.84rem; color:#5b21b6; line-height:1.5;" id="guide-phi">
+                  Observe minimum withholding periods (14-21 days depending on formulation) between the final chemical spray and boll picking.
+                </p>
+              </div>
+            </div>
+
+            <!-- Scientific Advisory Notice -->
+            <div style="border-top:1px dashed var(--border-medium); padding-top:0.85rem; font-size:0.82rem; color:var(--text-muted); line-height:1.5;">
+              👨‍🌾 <strong>Agricultural Expert Advisory:</strong> Recommendations are derived from State Agricultural University (SAU) and Central Institute for Cotton Research (ICAR-CICR) package of practices. Before purchasing or applying chemicals, verify local label registration and consult your block agriculture extension officer or local Krishi Vigyan Kendra (KVK).
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== NEW SECTION: Fertilizer & Nutrient Recommendations ==================== -->
+        <div class="card mb-4" id="fertilizer-recommendations-section">
+          <div class="card-header" style="background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%); color: #ffffff; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding:1.25rem 1.5rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; width:100%; flex-wrap:wrap; gap:0.5rem;">
+              <div>
+                <h3 class="card-title" style="color:#ffffff; font-size:1.25rem; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+                  <span>🌾</span> Fertilizer &amp; Nutrient Recommendations
+                </h3>
+                <p class="card-subtitle" style="color:#cce3d5; margin:0; font-size:0.88rem;">
+                  Evidence-based crop nutrition guidance calibrated to detected condition and crop stage
+                </p>
+              </div>
+              <span class="badge" style="background:rgba(255,255,255,0.22); color:#ffffff; font-weight:600; padding:0.4rem 0.8rem;" id="fert-disease-badge">
+                Nutrition Advisory
+              </span>
+            </div>
+          </div>
+
+          <div class="card-body" style="padding:1.5rem;">
+            <!-- Summary Banner -->
+            <div style="background:#e8f5ed; border-left:4px solid var(--primary); padding:1rem 1.25rem; border-radius:var(--radius-sm); margin-bottom:1.5rem;">
+              <strong style="color:var(--primary-dark); display:block; font-size:1.02rem; margin-bottom:0.35rem;" id="fert-summary-title">
+                Agronomic Management Strategy:
+              </strong>
+              <p style="margin:0; font-size:0.92rem; color:#224229; line-height:1.6;" id="fert-summary-text">
+                Loading fertilizer and nutrient guidance...
+              </p>
+            </div>
+
+            <!-- Two-Column Grid: Nutrient Considerations & Applied Farmer Context -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;" class="fert-grid-2col">
+              <!-- Column 1: Nutrient Considerations & Deficiencies -->
+              <div style="background:#f8faf8; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.25rem;">
+                <h4 style="color:var(--primary-dark); font-size:0.98rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span>🧪</span> Nutrient Dynamics &amp; Deficiencies
+                </h4>
+                <ul id="fert-nutrient-considerations-list" style="margin:0; padding-left:1.2rem; font-size:0.88rem; color:var(--text-main); display:flex; flex-direction:column; gap:0.6rem; line-height:1.5;">
+                  <!-- Injected via script -->
+                </ul>
+              </div>
+
+              <!-- Column 2: Applied Farmer Context -->
+              <div style="background:#f8faf8; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1.25rem;">
+                <h4 style="color:var(--primary-dark); font-size:0.98rem; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.75rem;">
+                  <span>📍</span> Farm Context &amp; Crop Stage Alignment
+                </h4>
+                <div id="fert-context-box" style="font-size:0.88rem; color:var(--text-main); line-height:1.5;">
+                  <!-- Injected via script -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Recommended Fertilizers Table / Cards -->
+            <div style="margin-bottom:1.5rem;">
+              <h4 style="color:var(--primary-dark); font-size:1rem; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.4rem;">
+                <span>📦</span> Suitable Fertilizers &amp; Application Objectives
+              </h4>
+              <div id="fert-fertilizer-cards-container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1rem;">
+                <!-- Injected via script -->
+              </div>
+            </div>
+
+            <!-- Application Timing & Method -->
+            <div style="background:#f0f7f2; border:1px solid #d8f3dc; border-radius:var(--radius-md); padding:1rem 1.25rem; margin-bottom:1.25rem;">
+              <strong style="color:var(--primary-dark); display:block; margin-bottom:0.35rem; font-size:0.92rem;">
+                ⏰ Suggested Application Timing &amp; Placement Method:
+              </strong>
+              <p style="margin:0; font-size:0.88rem; color:#224229; line-height:1.55;" id="fert-timing-text">
+                <!-- Injected via script -->
+              </p>
+            </div>
+
+            <!-- Excess Fertilizer Risks Warning -->
+            <div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:var(--radius-md); padding:1rem 1.25rem; margin-bottom:1.25rem;">
+              <strong style="color:#b45309; display:block; margin-bottom:0.35rem; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem;">
+                <span>⚠️</span> Risks of Excessive Fertilizer Application:
+              </strong>
+              <ul id="fert-excess-risks-list" style="margin:0; padding-left:1.2rem; font-size:0.85rem; color:#92400e; display:flex; flex-direction:column; gap:0.4rem;">
+                <!-- Injected via script -->
+              </ul>
+            </div>
+
+            <!-- Soil Testing & Agricultural Consultation Advice -->
+            <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; font-size:0.86rem;">
+              <div style="flex:1; min-width:250px; background:#f8faf8; border:1px solid var(--border-light); border-radius:var(--radius-sm); padding:0.85rem 1rem;">
+                <strong style="color:var(--primary-dark); display:block; margin-bottom:0.25rem;">🧪 Soil Health Card Testing:</strong>
+                <span id="fert-soil-testing-text">Collect representative composite soil samples every 2-3 years. Follow Soil Test Crop Response (STCR) calibrations.</span>
+              </div>
+              <div style="flex:1; min-width:250px; background:#f8faf8; border:1px solid var(--border-light); border-radius:var(--radius-sm); padding:0.85rem 1rem;">
+                <strong style="color:var(--primary-dark); display:block; margin-bottom:0.25rem;">👨‍🔬 Agricultural Expert Consultation:</strong>
+                <span id="fert-consultation-text">Always consult your local Krishi Vigyan Kendra (KVK) or block agriculture extension officer for exact local fertilizer recommendations.</span>
+              </div>
+            </div>
+
+            <!-- Mandatory Visible Disclaimer -->
+            <div style="border-top:1px dashed var(--border-medium); padding-top:0.85rem; margin-top:1rem; font-size:0.8rem; color:var(--text-muted); line-height:1.45;" id="fert-disclaimer-text">
+              ⚖️ <strong>Disclaimer:</strong> This fertilizer advisory is generated from AI leaf image prediction and standard agricultural best practices. It does NOT substitute for a formal laboratory soil analysis or certified agronomist prescription. Fertilizers cannot cure infectious bacterial, fungal, or viral plant pathogens.
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Footer -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <a href="detect.html" class="btn btn-outline">
+            ← Scan Another Leaf
+          </a>
+
+          <div style="display:flex; gap:0.75rem;">
+            <a href="history.html" class="btn btn-secondary">
+              View In Scan History
+            </a>
+            <a href="treatments.html" class="btn btn-primary">
+              Full Dosage &amp; Spray Calculator →
+            </a>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Tab switching in treatments
+    function switchTreatmentTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      document.getElementById('tab-chemical').classList.toggle('active', tabName === 'chemical');
+      document.getElementById('tab-organic').classList.toggle('active', tabName === 'organic');
+      document.getElementById('tab-precautions').classList.toggle('active', tabName === 'precautions');
+    }
+
+    // Populate Results based on URL query or sessionStorage or Backend API
+    document.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      let predId = params.get('id');
+      let diseaseKey = params.get('disease') || 'bacterial_blight';
+      let confidence = params.get('confidence') || '96.4';
+      let scanId = params.get('scanId') || 'SCAN-1092';
+
+      let farmerNameFromRecord = null;
+      let backendDiseaseName = null;
+
+      // Check if there is an active session scan
+      const activeScanStr = sessionStorage.getItem('active_scan');
+      let activeScan = null;
+      let customImage = null;
+      let customHeatmap = null;
+      let customGradcam = null;
+      let customGradcamExplanation = null;
+      let backendDiseaseInfo = null;
+      let backendSeverity = null;
+      let backendFertilizerInfo = null;
+
+      if (activeScanStr) {
+        try {
+          activeScan = JSON.parse(activeScanStr);
+          if (activeScan.diseaseId) diseaseKey = activeScan.diseaseId;
+          if (activeScan.confidence) confidence = activeScan.confidence;
+          if (activeScan.id) scanId = activeScan.id;
+          if (activeScan.image) customImage = activeScan.image;
+          if (activeScan.heatmap_image) customHeatmap = activeScan.heatmap_image;
+          else if (activeScan.heatmap_path) customHeatmap = activeScan.heatmap_path.startsWith('http') ? activeScan.heatmap_path : `${CottonAPI.SERVER_URL}/${activeScan.heatmap_path}`;
+          if (activeScan.gradcam_image) customGradcam = activeScan.gradcam_image;
+          else if (activeScan.gradcam_path) customGradcam = activeScan.gradcam_path.startsWith('http') ? activeScan.gradcam_path : `${CottonAPI.SERVER_URL}/${activeScan.gradcam_path}`;
+          if (activeScan.gradcam_explanation) customGradcamExplanation = activeScan.gradcam_explanation;
+          if (activeScan.disease_info) backendDiseaseInfo = activeScan.disease_info;
+          if (activeScan.severity) backendSeverity = activeScan.severity;
+          if (activeScan.fertilizer_info) backendFertilizerInfo = activeScan.fertilizer_info;
+          if (activeScan.diseaseName) backendDiseaseName = activeScan.diseaseName;
+        } catch(e) {}
+      }
+
+      // If id is present and no active scan or need fresh data from backend, query API
+      if (predId && (!activeScan || activeScan.prediction_id != predId || !customGradcam || !customHeatmap || !backendFertilizerInfo)) {
+        try {
+          const apiRes = await CottonAPI.fetchPrediction(predId);
+          if (apiRes && apiRes.success && apiRes.prediction) {
+            const p = apiRes.prediction;
+            scanId = p.scan_code || ("SCAN-" + p.id);
+            confidence = p.confidence;
+            diseaseKey = (p.predicted_disease || 'bacterial_blight').toLowerCase().replace(/\s+/g, '_');
+            backendDiseaseName = p.predicted_disease;
+            if (p.farmer_name) {
+              farmerNameFromRecord = p.farmer_name;
+            }
+            customImage = p.image_full_url || p.image_path;
+            if (p.heatmap_full_url || p.heatmap_path) {
+              customHeatmap = p.heatmap_full_url || (p.heatmap_path.startsWith('http') ? p.heatmap_path : `${CottonAPI.SERVER_URL}/${p.heatmap_path}`);
+            }
+            if (p.gradcam_full_url || p.gradcam_path) {
+              customGradcam = p.gradcam_full_url || (p.gradcam_path.startsWith('http') ? p.gradcam_path : `${CottonAPI.SERVER_URL}/${p.gradcam_path}`);
+            }
+            backendSeverity = p.severity;
+            if (p.disease_info_json) {
+              try { backendDiseaseInfo = JSON.parse(p.disease_info_json); } catch(err) {}
+            }
+            if (p.fertilizer_info) {
+              backendFertilizerInfo = p.fertilizer_info;
+            }
+          }
+        } catch (err) {
+          console.warn("Could not fetch remote prediction detail:", err);
+        }
+      }
+
+      const isUncertainScan = (
+        diseaseKey === 'unknown' ||
+        (backendDiseaseName && backendDiseaseName.toLowerCase().includes('unknown')) ||
+        (activeScan && (activeScan.is_low_confidence || activeScan.confirmed === false)) ||
+        parseFloat(confidence) < 60.0
+      );
+
+      const localDisease = (isUncertainScan || diseaseKey === 'unknown')
+        ? {}
+        : ((typeof COTTON_DATA !== 'undefined' && COTTON_DATA.diseases)
+            ? (COTTON_DATA.diseases[diseaseKey] || {})
+            : {});
+
+      const diseaseName = isUncertainScan
+        ? "Unknown Cotton Leaf Condition"
+        : ((backendDiseaseInfo && backendDiseaseInfo.name) || backendDiseaseName || (activeScan && activeScan.diseaseName) || localDisease.name || "Cotton Leaf Scan");
+      const diseaseType = isUncertainScan
+        ? "Low Confidence — Advisory Only"
+        : ((backendDiseaseInfo && backendDiseaseInfo.type) || localDisease.type || "Foliar Classification");
+      const pathogen = isUncertainScan
+        ? "Unconfirmed — Visual Inspection Required"
+        : ((backendDiseaseInfo && backendDiseaseInfo.pathogen) || localDisease.pathogen || "Cotton Leaf Classifier");
+      const summary = isUncertainScan
+        ? "Unknown Cotton Leaf Condition: The model cannot confidently identify this image as one of the 8 supported classes. Please upload a clearer image or consult an agricultural expert."
+        : ((backendDiseaseInfo && backendDiseaseInfo.short_description) || localDisease.shortSummary || "Leaf evaluation completed.");
+      const badgeClass = isUncertainScan
+        ? "badge-warning"
+        : ((backendDiseaseInfo && backendDiseaseInfo.badge_class) || localDisease.badgeClass || "badge-info");
+
+      // Set Dynamic Farmer Name and Metadata
+      let currentFarmer = null;
+      if (typeof CottonAPI !== 'undefined' && CottonAPI.getMe) {
+        try {
+          const meRes = await CottonAPI.getMe();
+          if (meRes && meRes.success && meRes.user) {
+            currentFarmer = meRes.user;
+          }
+        } catch(e) {}
+      }
+      if (!currentFarmer) {
+        const userStr = localStorage.getItem('cotton_current_user') || sessionStorage.getItem('cotton_current_user');
+        if (userStr) {
+          try { currentFarmer = JSON.parse(userStr); } catch(e) {}
+        }
+      }
+      const farmerName = (currentFarmer && currentFarmer.name) || farmerNameFromRecord || (activeScan && (activeScan.farmerName || activeScan.farmer_name)) || "Farmer Member";
+      const reportFarmerEl = document.getElementById('report-farmer-name');
+      if (reportFarmerEl) {
+        reportFarmerEl.textContent = `👨‍🌾 Farmer: ${farmerName}`;
+      }
+      const userDisplayEl = document.getElementById('user-display-name');
+      if (userDisplayEl) {
+        userDisplayEl.textContent = farmerName;
+      }
+      const userAvatarEl = document.getElementById('user-avatar-initial');
+      if (userAvatarEl && farmerName) {
+        userAvatarEl.textContent = farmerName.charAt(0).toUpperCase();
+      }
+
+      document.getElementById('scan-id-tag').textContent = `Scan ID: #${scanId}`;
+      document.getElementById('disease-name-title').textContent = diseaseName;
+      document.getElementById('disease-type-badge').textContent = diseaseType;
+      document.getElementById('pathogen-name').textContent = `Pathogen: ${pathogen}`;
+      document.getElementById('short-summary').textContent = summary;
+      document.getElementById('confidence-val').textContent = `${parseFloat(confidence).toFixed(1)}%`;
+
+      // Low Confidence & Unknown Class Handling
+      let isLowConfidence = isUncertainScan;
+      let confWarnMsg = (activeScan && activeScan.confidence_warning) ||
+        "Unknown Cotton Leaf Condition: The model cannot confidently identify this image as one of the 8 supported classes. Please upload a clearer image or consult an agricultural expert.";
+
+      const warningBanner = document.getElementById('confidence-warning-banner');
+      const warningTitle = document.getElementById('warning-banner-title');
+      const warningDesc = document.getElementById('warning-banner-desc');
+      const reliabilityTag = document.getElementById('confidence-reliability-tag');
+
+      if (isLowConfidence) {
+        if (warningBanner) warningBanner.style.display = 'block';
+        if (warningTitle) warningTitle.textContent = "Low Confidence — Advisory Only";
+        if (warningDesc) warningDesc.textContent = confWarnMsg;
+        if (reliabilityTag) {
+          reliabilityTag.textContent = "Low Confidence — Advisory Only";
+          reliabilityTag.style.color = "#d97706";
+        }
+      } else {
+        if (warningBanner) warningBanner.style.display = 'none';
+        if (reliabilityTag) {
+          reliabilityTag.textContent = "High Reliability Match";
+          reliabilityTag.style.color = "var(--color-healthy)";
+        }
+      }
+
+      // Badge style
+      const badge = document.getElementById('disease-type-badge');
+      badge.className = `badge ${badgeClass}`;
+
+      // Severity styling - Non-fake severity logic
+      const sevLabel = document.getElementById('severity-label');
+      const sevBar = document.getElementById('severity-bar-fill');
+      const isHealthy = !isLowConfidence && (diseaseKey.includes('healthy') || diseaseName.toLowerCase().includes('healthy'));
+
+      if (isLowConfidence) {
+        sevLabel.textContent = "Uncertain — Advisory Only";
+        sevBar.style.width = "30%";
+        sevBar.style.background = '#d97706';
+        sevLabel.style.color = '#d97706';
+      } else if (isHealthy) {
+        sevLabel.textContent = "None (0%)";
+        sevBar.style.width = "0%";
+        sevBar.style.background = 'var(--color-healthy)';
+        sevLabel.style.color = 'var(--color-healthy)';
+      } else if (backendSeverity && backendSeverity.toLowerCase().includes("not available")) {
+        sevLabel.textContent = "Not available (Severity model decoupled)";
+        sevBar.style.width = "30%";
+        sevBar.style.background = '#94a3b8';
+        sevLabel.style.color = 'var(--text-muted)';
+      } else if (localDisease.severityScore !== undefined) {
+        sevLabel.textContent = `${localDisease.severityDefault || 'Not available'} (${localDisease.severityScore}%)`;
+        sevBar.style.width = `${localDisease.severityScore}%`;
+        if (localDisease.severityScore < 70) {
+          sevBar.style.background = 'var(--color-warning)';
+          sevLabel.style.color = 'var(--color-warning)';
+        } else {
+          sevBar.style.background = 'var(--color-danger)';
+          sevLabel.style.color = 'var(--color-danger)';
+        }
+      } else {
+        sevLabel.textContent = "Not available";
+        sevBar.style.width = "25%";
+        sevBar.style.background = '#94a3b8';
+        sevLabel.style.color = 'var(--text-muted)';
+      }
+
+      // Visuals: 1. Real leaf photo, 2. Standalone Grad-CAM Heatmap, 3. Overlaid Heatmap
+      const origImgElem = document.getElementById('leaf-original-view');
+      const heatmapImgElem = document.getElementById('leaf-heatmap-view');
+      const gradcamImgElem = document.getElementById('leaf-gradcam-view');
+      const gradcamTextElem = document.getElementById('gradcam-explanation-text');
+
+      const fallbackOrig = localDisease.sampleImage || 'assets/images/bacterial-blight.svg';
+      const fallbackHeatmap = 'assets/images/gradcam-sample.svg';
+      const fallbackGradcam = localDisease.gradcamImage || 'assets/images/gradcam-sample.svg';
+
+      const finalOrigSrc = customImage || fallbackOrig;
+      const finalHeatmapSrc = customHeatmap || fallbackHeatmap;
+      const finalGradcamSrc = customGradcam || fallbackGradcam;
+
+      if (origImgElem) {
+        origImgElem.src = finalOrigSrc;
+        origImgElem.onerror = function() {
+          console.warn("[Leaf Visual] Original image failed to load, falling back to sample asset:", finalOrigSrc);
+          if (origImgElem.src !== fallbackOrig) origImgElem.src = fallbackOrig;
+        };
+      }
+
+      if (heatmapImgElem) {
+        heatmapImgElem.src = finalHeatmapSrc;
+        heatmapImgElem.onerror = function() {
+          console.warn("[Leaf Visual] Grad-CAM heatmap failed to load, falling back to sample asset:", finalHeatmapSrc);
+          if (heatmapImgElem.src !== fallbackHeatmap) heatmapImgElem.src = fallbackHeatmap;
+        };
+      }
+
+      if (gradcamImgElem) {
+        gradcamImgElem.src = finalGradcamSrc;
+        gradcamImgElem.onerror = function() {
+          console.warn("[Leaf Visual] Grad-CAM overlay failed to load, falling back to sample asset:", finalGradcamSrc);
+          if (gradcamImgElem.src !== fallbackGradcam) gradcamImgElem.src = fallbackGradcam;
+        };
+      }
+
+      if (gradcamTextElem) {
+        gradcamTextElem.textContent = customGradcamExplanation ||
+          localDisease.gradcamExplanation ||
+          "The Grad-CAM heatmap reveals neural attention (red and yellow zones) localized over characteristic disease lesions on the leaf.";
+      }
+
+      // -------------------------------------------------------------
+      // Populate Part 2: Detailed Disease Information
+      // -------------------------------------------------------------
+      renderDetailedDiseaseInfo(backendDiseaseInfo, localDisease);
+
+      // -------------------------------------------------------------
+      // Populate Part 3: Disease Treatment & Prevention Guide
+      // -------------------------------------------------------------
+      renderTreatmentPreventionGuide(backendDiseaseInfo, localDisease, isHealthy, isLowConfidence);
+
+      // -------------------------------------------------------------
+      // Populate Fertilizer & Nutrient Recommendations Section
+      // -------------------------------------------------------------
+      // -------------------------------------------------------------
+      let fertilizerData = backendFertilizerInfo;
+      if (!fertilizerData && activeScan && activeScan.fertilizer_info) {
+        fertilizerData = activeScan.fertilizer_info;
+      }
+
+      // If not present in payload, fetch dynamically from backend
+      if (!fertilizerData && typeof CottonAPI !== 'undefined' && CottonAPI.getFertilizerRecommendations) {
+        try {
+          const fertRes = await CottonAPI.getFertilizerRecommendations(diseaseKey, backendSeverity || "Not available");
+          if (fertRes && fertRes.success) {
+            fertilizerData = fertRes;
+          }
+        } catch(e) {
+          console.warn("Could not fetch remote fertilizer recommendations:", e);
+        }
+      }
+
+      const fertSection = document.getElementById('fertilizer-recommendations-section');
+      if (isLowConfidence) {
+        if (fertSection) fertSection.style.display = 'none';
+      } else if (fertilizerData) {
+        if (fertSection) fertSection.style.display = 'block';
+        renderFertilizerRecommendations(fertilizerData, diseaseName);
+      }
+    });
+
+    /**
+     * Render evidence-based fertilizer and nutrient recommendations
+     */
+    function renderFertilizerRecommendations(data, fallbackDiseaseName) {
+      if (!data) return;
+
+      const badge = document.getElementById('fert-disease-badge');
+      if (badge) badge.textContent = `${data.disease_name || fallbackDiseaseName} Nutrition Strategy`;
+
+      const title = document.getElementById('fert-summary-title');
+      if (title) title.textContent = `Agronomic Strategy for ${data.disease_name || fallbackDiseaseName}:`;
+
+      const summaryText = document.getElementById('fert-summary-text');
+      if (summaryText) summaryText.textContent = data.management_summary || "Maintain balanced nutrition.";
+
+      // 1. Nutrient considerations list
+      const considerationsList = document.getElementById('fert-nutrient-considerations-list');
+      if (considerationsList && Array.isArray(data.nutrient_considerations)) {
+        considerationsList.innerHTML = '';
+        data.nutrient_considerations.forEach(point => {
+          const li = document.createElement('li');
+          li.textContent = point;
+          considerationsList.appendChild(li);
+        });
+      }
+
+      // 2. Applied Farmer Context
+      const contextBox = document.getElementById('fert-context-box');
+      if (contextBox && data.farmer_context_applied) {
+        const ctx = data.farmer_context_applied;
+        let notesHtml = '';
+        if (Array.isArray(ctx.context_notes) && ctx.context_notes.length > 0) {
+          notesHtml = ctx.context_notes.map(n => `<div style="margin-top:0.35rem; color:#1b4332;">• ${n}</div>`).join('');
+        } else {
+          notesHtml = '<div style="color:var(--text-muted); font-size:0.84rem; margin-top:0.35rem;">General regional advisory (Stage/soil not specified during scan).</div>';
+        }
+
+        contextBox.innerHTML = `
+          <div><strong>Growth Stage:</strong> ${ctx.growth_stage || 'Not specified'}</div>
+          <div><strong>Soil Type:</strong> ${ctx.soil_type || 'Not specified'}</div>
+          <div><strong>Irrigation:</strong> ${ctx.irrigation || 'Not specified'}</div>
+          <div style="margin-top:0.5rem; padding-top:0.5rem; border-top:1px dashed #d1e7dd;">
+            <strong>Contextual Advisory:</strong>
+            ${notesHtml}
+          </div>
+        `;
+      }
+
+      // 3. Fertilizer cards
+      const cardsContainer = document.getElementById('fert-fertilizer-cards-container');
+      if (cardsContainer && Array.isArray(data.suitable_fertilizers)) {
+        cardsContainer.innerHTML = '';
+        data.suitable_fertilizers.forEach(f => {
+          const card = document.createElement('div');
+          card.style.cssText = 'background:#ffffff; border:1px solid #d1e7dd; border-radius:var(--radius-md); padding:1rem; box-shadow:var(--shadow-sm); display:flex; flex-direction:column; justify-content:space-between;';
+          card.innerHTML = `
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.4rem;">
+                <strong style="color:var(--primary-dark); font-size:0.95rem;">${f.fertilizer}</strong>
+                <span class="badge badge-healthy" style="font-size:0.75rem;">${f.nutrient}</span>
+              </div>
+              <p style="margin:0 0 0.5rem; font-size:0.86rem; color:#2d4a34; line-height:1.45;">${f.purpose}</p>
+            </div>
+            ${f.caution ? `<div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:var(--radius-sm); padding:0.4rem 0.6rem; font-size:0.8rem; color:#92400e;"><strong>Note:</strong> ${f.caution}</div>` : ''}
+          `;
+          cardsContainer.appendChild(card);
+        });
+      }
+
+      // 4. Timing & Method
+      const timingText = document.getElementById('fert-timing-text');
+      if (timingText) timingText.textContent = data.application_timing_and_method || "Follow split application.";
+
+      // 5. Excess Risks
+      const risksList = document.getElementById('fert-excess-risks-list');
+      if (risksList && Array.isArray(data.excess_fertilizer_risks)) {
+        risksList.innerHTML = '';
+        data.excess_fertilizer_risks.forEach(r => {
+          const li = document.createElement('li');
+          li.textContent = r;
+          risksList.appendChild(li);
+        });
+      }
+
+      // 6. Soil Testing & Consultation
+      const soilText = document.getElementById('fert-soil-testing-text');
+      if (soilText && data.soil_testing_advice) soilText.textContent = data.soil_testing_advice;
+
+      const consultText = document.getElementById('fert-consultation-text');
+      if (consultText && data.consultation_advice) consultText.textContent = data.consultation_advice;
+
+      // 7. Disclaimer
+      const discText = document.getElementById('fert-disclaimer-text');
+      if (discText && data.disclaimer) discText.innerHTML = `⚖️ <strong>Disclaimer:</strong> ${data.disclaimer}`;
+    }
+
+    /**
+     * Render Part 2: Detailed Disease Information (12 items)
+     */
+    function renderDetailedDiseaseInfo(backendInfo, localInfo) {
+      const info = backendInfo || {};
+      const local = localInfo || {};
+
+      const titleEl = document.getElementById('info-disease-title');
+      if (titleEl) titleEl.textContent = info.canonical_name || info.name || local.canonicalName || local.name || "Disease Information";
+
+      const badgeEl = document.getElementById('info-header-badge');
+      if (badgeEl) badgeEl.textContent = info.type || local.type || "Foliar Profile";
+
+      const descEl = document.getElementById('info-disease-desc');
+      if (descEl) descEl.textContent = info.description || local.description || "Detailed agronomic disease description.";
+
+      // 3. Symptoms
+      const symptomsList = document.getElementById('info-symptoms-list');
+      const symptoms = info.symptoms || local.symptoms || [];
+      if (symptomsList) {
+        symptomsList.innerHTML = '';
+        symptoms.forEach(s => {
+          const li = document.createElement('li');
+          li.textContent = s;
+          symptomsList.appendChild(li);
+        });
+      }
+
+      // 4. Visible Signs
+      const visibleList = document.getElementById('info-visible-signs-list');
+      const visibleSigns = info.visible_signs || local.visibleSigns || [];
+      if (visibleList) {
+        visibleList.innerHTML = '';
+        visibleSigns.forEach(v => {
+          const li = document.createElement('li');
+          li.textContent = v;
+          visibleList.appendChild(li);
+        });
+      }
+
+      // 5. Causes
+      const causesEl = document.getElementById('info-causes');
+      if (causesEl) causesEl.textContent = info.causes || local.causes || "Fungal/bacterial/viral pathogen infection.";
+
+      // 6. How it spreads
+      const spreadsEl = document.getElementById('info-how-spreads');
+      if (spreadsEl) spreadsEl.textContent = info.how_it_spreads || local.howItSpreads || "Airborne spores, rain splash, or insect vectors.";
+
+      // 7. Favorable conditions
+      const favEl = document.getElementById('info-favorable-conditions');
+      if (favEl) favEl.textContent = info.favorable_conditions || local.favorableConditions || "High humidity, prolonged leaf wetness, and moderate temperatures.";
+
+      // 8. Crop & yield effect
+      const cropEl = document.getElementById('info-crop-effect');
+      if (cropEl) cropEl.textContent = info.crop_effect_yield || local.cropEffectYield || "Severe leaf damage leading to reduced photosynthesis, poor boll setting, and crop loss.";
+
+      // 9. Disease management
+      const mgmtEl = document.getElementById('info-disease-mgmt');
+      if (mgmtEl) mgmtEl.textContent = info.disease_management || local.diseaseManagement || "Integrated cultural sanitation, biological control agents, and timely chemical fungicides/bactericides.";
+
+      // 10. Recommended treatment
+      const recEl = document.getElementById('info-rec-treatment');
+      if (recEl) recEl.textContent = info.recommended_treatment || local.recommendedTreatment || "Consult local agricultural extension service for certified formulations.";
+
+      // 11. Prevention methods
+      const prevList = document.getElementById('info-prevention-methods');
+      const prevMethods = info.prevention_methods || local.preventionMethods || [];
+      if (prevList) {
+        prevList.innerHTML = '';
+        prevMethods.forEach(p => {
+          const li = document.createElement('li');
+          li.textContent = p;
+          prevList.appendChild(li);
+        });
+      }
+
+      // 12. Precautions for farmers
+      const precList = document.getElementById('info-farmer-precautions');
+      const precs = info.precautions_farmers || local.precautions || [];
+      if (precList) {
+        precList.innerHTML = '';
+        precs.forEach(pr => {
+          const li = document.createElement('li');
+          li.textContent = pr;
+          precList.appendChild(li);
+        });
+      }
+    }
+
+    /**
+     * Render Part 3: Disease Treatment & Prevention Guide
+     */
+    function renderTreatmentPreventionGuide(backendInfo, localInfo, isHealthy = false, isLowConfidence = false) {
+      const info = backendInfo || {};
+      const local = localInfo || {};
+      const tg = info.treatment_guide || local.treatmentGuide || {};
+
+      // Immediate actions
+      const immList = document.getElementById('guide-immediate-actions');
+      const immediateActions = isHealthy 
+        ? ["Continue weekly field scouting for early pest/pathogen signs", "Maintain recommended crop spacing and airflow", "Ensure clean irrigation water supply"]
+        : isLowConfidence
+        ? ["Retake photograph under diffuse natural lighting", "Examine whole plant for systemic symptoms or wilt", "Consult nearby Krishi Vigyan Kendra (KVK) officer"]
+        : (tg.immediate_actions || tg.immediateActions || ["Scout field to estimate spread percentage", "Isolate infected plants where practical", "Plan targeted spray application"]);
+      if (immList) {
+        immList.innerHTML = '';
+        immediateActions.forEach(a => {
+          const li = document.createElement('li');
+          li.textContent = a;
+          immList.appendChild(li);
+        });
+      }
+
+      // Chemical treatments - suppress if healthy or low-confidence/uncertain
+      const chemContainer = document.getElementById('chemical-list');
+      if (chemContainer) {
+        chemContainer.innerHTML = '';
+        if (isHealthy) {
+          chemContainer.innerHTML = `
+            <div class="treatment-item" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534; padding:1rem;">
+              <div>✅ <strong>No Chemical Spray Required:</strong> The leaf foliage is diagnosed as healthy. Chemical fungicides, bactericides, or systemic sprays are neither necessary nor recommended. Continue standard vegetative crop care.</div>
+            </div>`;
+        } else if (isLowConfidence) {
+          chemContainer.innerHTML = `
+            <div class="treatment-item" style="background:#fef2f2; border-color:#fecaca; color:#991b1b; padding:1rem;">
+              <div>⚠️ <strong>Chemical Advice Withheld (Low Confidence — Advisory Only):</strong> The model cannot confidently confirm one of the 8 supported classes. Disease-specific chemical sprays must not be applied without a clearer leaf photo or consultation with an agricultural expert.</div>
+            </div>`;
+        } else {
+          const chemList = tg.chemical_control || tg.chemicalControl || info.chemical_management || local.chemicalTreatments || [];
+          chemList.forEach((chem, idx) => {
+            const item = document.createElement('div');
+            item.className = 'treatment-item';
+            item.innerHTML = `
+              <div style="font-weight:bold; color:var(--primary); font-size:1.1rem; width:24px;">${idx + 1}.</div>
+              <div>${chem}</div>
+            `;
+            chemContainer.appendChild(item);
+          });
+        }
+      }
+
+      // Biological treatments
+      const bioList = tg.biological_control || tg.biologicalControl || info.organic_management || local.organicTreatments || [];
+      const bioContainer = document.getElementById('organic-list');
+      if (bioContainer) {
+        bioContainer.innerHTML = '';
+        bioList.forEach((org) => {
+          const item = document.createElement('div');
+          item.className = 'treatment-item';
+          item.innerHTML = `
+            <div style="font-weight:bold; color:var(--color-healthy); font-size:1.1rem; width:24px;">🌱</div>
+            <div>${org}</div>
+          `;
+          bioContainer.appendChild(item);
+        });
+      }
+
+      // Cultural practices
+      const cultList = tg.cultural_control || tg.culturalControl || info.prevention_methods || local.precautions || [];
+      const cultContainer = document.getElementById('precautions-list');
+      if (cultContainer) {
+        cultContainer.innerHTML = '';
+        cultList.forEach((cult) => {
+          const item = document.createElement('div');
+          item.className = 'treatment-item';
+          item.innerHTML = `
+            <div style="font-weight:bold; color:var(--color-warning); font-size:1.1rem; width:24px;">🌾</div>
+            <div>${cult}</div>
+          `;
+          cultContainer.appendChild(item);
+        });
+      }
+
+      // Application Timing & Method
+      const timingEl = document.getElementById('guide-app-timing-method');
+      if (timingEl) {
+        timingEl.textContent = tg.application_timing_method || tg.applicationTimingMethod || "Spray during calm morning (6:30-9:30 AM) or late afternoon hours with proper hollow-cone nozzles.";
+      }
+
+      // Preventive Measures for Future Crops
+      const futList = document.getElementById('guide-future-measures');
+      const futMeasures = tg.future_preventive_measures || tg.futurePreventiveMeasures || [];
+      if (futList) {
+        futList.innerHTML = '';
+        futMeasures.forEach(f => {
+          const li = document.createElement('li');
+          li.textContent = f;
+          futList.appendChild(li);
+        });
+      }
+
+      // Chemical Precautions
+      const chemPrecEl = document.getElementById('guide-chemical-precautions');
+      if (chemPrecEl) {
+        chemPrecEl.textContent = tg.chemical_precautions || tg.chemicalPrecautions || "Never eat, drink, or smoke while handling agrochemicals. Wash spray equipment away from domestic water channels.";
+      }
+
+      // PPE
+      const ppeEl = document.getElementById('guide-ppe');
+      if (ppeEl) {
+        ppeEl.textContent = tg.ppe || "Chemical-resistant nitrile gloves, safety goggles/face shield, organic vapor respirator mask, long-sleeve cotton clothing, and rubber boots.";
+      }
+
+      // Pre-Harvest Interval (PHI)
+      const phiEl = document.getElementById('guide-phi');
+      if (phiEl) {
+        phiEl.textContent = tg.pre_harvest_interval || tg.preHarvestInterval || "Observe minimum withholding periods (14-21 days) between final spray and harvest.";
+      }
+    }
+  </script>
+</body>
+</html>

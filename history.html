@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction History | Cotton Leaf Disease Records</title>
+  <meta name="description" content="View and manage past cotton leaf disease scans, filter by severity, and inspect diagnosis reports.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .filter-bar {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-inputs-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .history-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border-medium);
+      background: #f1f6f2;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Farmer Sidebar -->
+    <aside class="app-sidebar" aria-label="Farmer Navigation">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <span style="font-size: 1.5rem;">🌱</span>
+          <span>Cotton AI</span>
+        </a>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="user-avatar-initial">F</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-display-name">Farmer Member</div>
+          <div class="sidebar-user-role">Cotton Farmer</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-heading">Farmer Menu</li>
+        <li>
+          <a href="dashboard.html" class="sidebar-link">
+            <span>📊</span> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="detect.html" class="sidebar-link">
+            <span>📸</span> Detect Disease
+          </a>
+        </li>
+        <li>
+          <a href="history.html" class="sidebar-link active">
+            <span>🕒</span> Prediction History
+          </a>
+        </li>
+        <li>
+          <a href="treatments.html" class="sidebar-link">
+            <span>💊</span> Treatments Guide
+          </a>
+        </li>
+
+        <li class="sidebar-heading">Account</li>
+        <li>
+          <a href="profile.html" class="sidebar-link">
+            <span>👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-block btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.3);" onclick="logoutUser()">
+          <span>🚪</span> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <button type="button" class="btn btn-light btn-sm" id="sidebar-toggle" style="display:none;" aria-label="Toggle Sidebar">
+            ☰
+          </button>
+          <h2 style="font-size:1.25rem; margin:0;">Cotton Leaf Scan History</h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <a href="detect.html" class="btn btn-primary btn-sm">
+            <span>📸</span> New Leaf Scan
+          </a>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <div class="mb-3">
+          <h1 style="font-size: 1.85rem; margin-bottom: 0.25rem;">Your Prediction History</h1>
+          <p style="color:var(--text-muted);">
+            Browse, search, and track all past cotton disease scans to observe field recovery.
+          </p>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="filter-bar">
+          <div class="filter-inputs-group">
+            <!-- Search -->
+            <input 
+              type="text" 
+              id="search-input" 
+              class="form-control" 
+              placeholder="Search by Scan ID or Disease..." 
+              style="max-width: 260px;"
+            >
+
+            <!-- Disease Filter -->
+            <select id="filter-disease" class="form-control" style="max-width: 200px;">
+              <option value="all">All Disease Classes</option>
+              <option value="bacterial_blight">Bacterial Blight</option>
+              <option value="curl_virus">Leaf Curl Virus</option>
+              <option value="target_spot">Target Spot</option>
+              <option value="healthy">Healthy Leaf</option>
+            </select>
+
+            <!-- Severity Filter -->
+            <select id="filter-severity" class="form-control" style="max-width: 170px;">
+              <option value="all">All Severities</option>
+              <option value="Severe">Severe</option>
+              <option value="Moderate">Moderate</option>
+              <option value="None">None (Healthy)</option>
+            </select>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <button type="button" class="btn btn-light btn-sm" id="btn-export-csv" onclick="exportHistoryCSV()">
+              📥 Export CSV
+            </button>
+            <button type="button" class="btn btn-light btn-sm" id="btn-reset-history" onclick="resetSampleHistory()">
+              🔄 Reset Samples
+            </button>
+          </div>
+        </div>
+
+        <!-- History Records Table Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" id="records-count-title">Saved Scans (5 Records)</h3>
+            <span class="badge badge-primary">Auto-Saved Locally</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table" id="history-table">
+              <thead>
+                <tr>
+                  <th>Scan ID</th>
+                  <th>Leaf Photo</th>
+                  <th>Diagnosis</th>
+                  <th>Confidence</th>
+                  <th>Severity</th>
+                  <th>Date &amp; Time</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <!-- Injected dynamically by history.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scan Detail Quick View Modal -->
+  <div class="modal-overlay" id="history-detail-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-scan-title">Scan Record Details</h3>
+        <button type="button" class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:1.5rem; align-items:center; margin-bottom:1.5rem;">
+          <img id="modal-leaf-img" src="" alt="Cotton Leaf" style="width:140px; height:140px; object-fit:cover; border-radius:var(--radius-md); border:1px solid #ccc;">
+          <div>
+            <span class="badge badge-danger" id="modal-disease-badge">Bacterial Blight</span>
+            <h3 style="margin:0.5rem 0 0.25rem;" id="modal-disease-name">Bacterial Blight</h3>
+            <p style="margin:0; font-size:0.9rem;" id="modal-confidence-text">Confidence: 96.4%</p>
+            <p style="margin:0; font-size:0.85rem; color:var(--text-muted);" id="modal-date-text">Date: 2026-09-09</p>
+          </div>
+        </div>
+        <div style="background:#f8faf8; border:1px solid var(--border-light); padding:1rem; border-radius:var(--radius-md);">
+          <strong style="display:block; font-size:0.88rem; color:var(--primary-dark); margin-bottom:0.25rem;">Field Recommendation:</strong>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin:0;" id="modal-recommendation">
+            Apply Copper Oxychloride 50% WP @ 3g/L combined with Streptocycline @ 0.1g/L of water.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Close</button>
+        <a id="modal-view-full-btn" href="#" class="btn btn-primary btn-sm">Open Full Report →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/history.js"></script>
+</body>
+</html>
